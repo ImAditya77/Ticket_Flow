@@ -72,7 +72,8 @@ def summary(event):
                 venue=venue.name, city=venue.city, timezone=venue.timezone,
                 starts_at=event.starts_at.replace(tzinfo=UTC),
                 sales_close_at=event.sales_close_at.replace(tzinfo=UTC),
-                on_sale=event.status == "PUBLISHED" and event.sales_close_at > now())
+                on_sale=event.status == "PUBLISHED" and event.sales_close_at > now(),
+                holds_open=event.status == "PUBLISHED" and event.sales_close_at >= now() + timedelta(minutes=5))
 
 
 def published(db, code):

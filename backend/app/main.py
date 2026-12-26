@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -8,17 +9,25 @@ from sqlalchemy.exc import SQLAlchemyError
 from .database import check_database, engine
 from .auth import router
 from .events import router as events_router
+from .reservations import expiry_worker, router as reservations_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    yield
-    engine.dispose()
+    worker = asyncio.create_task(expiry_worker())
+    try:
+        yield
+    finally:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
+        engine.dispose()
 
 
 app = FastAPI(title="TicketFlow API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
 app.include_router(events_router)
+app.include_router(reservations_router)
 
 
 @app.exception_handler(RequestValidationError)

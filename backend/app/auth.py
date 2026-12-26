@@ -69,8 +69,12 @@ def check_origin(request: Request):
 
 
 def throttle(request: Request):
-    # Single API process for the MVP. Bound each address to 15 attempts per minute.
     key = request.client.host if request.client else "unknown"
+    rate_limit(key)
+
+
+def rate_limit(key):
+    # Single API process for the MVP. Bound each key to 15 attempts per minute.
     with attempt_lock:
         cutoff = monotonic() - 60
         for address in list(attempts):
