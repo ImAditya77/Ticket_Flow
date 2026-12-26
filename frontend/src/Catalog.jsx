@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Search, Ticket, UserRound, X } from 'lucide-react'
 import './catalog.css'
 import { groupRows, subtotal, toggleSeat } from './seats'
+import { useReservation } from './useReservation'
 
 export const money = paise => (paise / 100).toLocaleString('en-IN', {style: 'currency', currency: 'INR', minimumFractionDigits: 0})
 export const showtime = event => new Date(event.starts_at).toLocaleString('en-IN', {
@@ -125,15 +126,16 @@ function Explore() {
   </>
 }
 
-function SeatMap({seats}) {
-  const [chosen, setChosen] = useState([])
+function SeatMap({event, seats, refresh}) {
+  const {chosen, choose, hold, seconds, busy, message, login, uncertain, locked, retry, release}
+    = useReservation(event, seats, refresh)
   const rows = groupRows(seats)
   function toggle(seat) {
-    setChosen(old => toggleSeat(old, seat))
+    choose(old => toggleSeat(old, seat))
   }
   return <section className="seat-layout">
     <div className="panel">
-      <h2>Choose seats</h2>
+      <h2>{hold ? 'Your held seats' : 'Choose seats'}</h2>
       <div className="legend"><span>Available</span><span>Selected</span><span>Unavailable</span></div>
       <div className="stage">STAGE</div>
       <div className="seat-scroll">
@@ -144,19 +146,45 @@ function SeatMap({seats}) {
             const description = [s.section, label, s.tier, money(s.price_paise), s.status].join(' · ')
             return <button key={s.id} aria-label={description} title={description}
               className={i && row[i-1].aisle !== s.aisle ? 'aisle' : ''}
-              disabled={s.status !== 'AVAILABLE'} aria-pressed={chosen.includes(s)} onClick={() => toggle(s)}>{label}</button>
+              disabled={locked || !event.holds_open || s.status !== 'AVAILABLE'}
+              aria-pressed={hold ? hold.event_seat_ids.includes(s.id) : chosen.includes(s)} onClick={() => toggle(s)}>{label}</button>
           })}</div>
         </fieldset>)}
       </div>
     </div>
     <aside className="panel">
+      {hold ? <>
+        <h2>{seconds ? 'Seats on hold' : 'Checking deadline'}</h2>
+        <div className="countdown" role="timer" aria-label="Time remaining">
+          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+        </div>
+        {hold.items.map((item,i) => <div key={i} className="picked">
+          <span>{item.section} · {item.label}</span>{money(item.price_paise)}
+        </div>)}
+        <div className="picked"><span>Booking fee</span>{money(hold.fee_paise)}</div>
+        <div className="heading"><strong>Total</strong><strong>{money(hold.total_paise)}</strong></div>
+        <button disabled={busy || !seconds || login} className="secondary" onClick={release}>Release seats</button>
+        <p className="muted">Your seats release automatically when the timer ends. Checkout is coming in Phase 7.</p>
+      </> : <>
       <h2>Your selection</h2>
       {!chosen.length && <p className="muted">Select a seat to see its price here.</p>}
       {chosen.map(s => <button className="picked" key={s.id} onClick={() => toggle(s)} aria-label={'Remove ' + s.section + ' ' + s.row + s.number}>
         <span>{s.section} · {s.row}{s.number} · {s.tier}</span>{money(s.price_paise)} <X size={15}/></button>)}
       <div className="heading" aria-live="polite"><strong>Subtotal</strong><strong>{money(subtotal(chosen))}</strong></div>
-      {chosen.length > 0 && <button className="link" onClick={() => setChosen([])}>Clear selection</button>}
-      <p className="muted">Preview only. Selecting seats doesn’t hold them.</p>
+      {!event.holds_open && <p>New holds close five minutes before sales end.</p>}
+      {chosen.length > 0 && <>
+        <div className="picked"><span>Booking fee</span>{money(10000)}</div>
+        <div className="heading"><strong>Total</strong><strong>{money(subtotal(chosen)+10000)}</strong></div>
+        <div className="actions">
+          {!uncertain && !login && <button className="primary" disabled={busy || !event.holds_open || chosen.length > 100} onClick={retry}>Hold for 5 minutes</button>}
+          <button className="link" disabled={busy} onClick={() => choose([])}>Clear selection</button>
+        </div>
+        {chosen.length > 100 && <p>Select up to 100 seats.</p>}
+      </>}
+      </>}
+      <p role="status" className="muted">{busy ? 'Checking your reservation…' : message}</p>
+      {login && <a className="link" href={'/account?event=' + event.id}>Sign in to continue</a>}
+      {uncertain && <button disabled={busy} className="primary mt-3" onClick={retry}>Resume reservation</button>}
     </aside>
   </section>
 }
@@ -186,7 +214,11 @@ function Details({code}) {
           <p>{event.tiers.map(t => t.tier + ' ' + money(t.price_paise)).join('   ·   ')}</p>
         </div>
       </section>
-      {seats ? <SeatMap seats={seats}/> : !error && <p>{event.on_sale ? 'Loading seats…' : 'Sales closed'}</p>}
+      {seats ? <SeatMap event={event} seats={seats} refresh={async () => {
+        const current = await get('/' + code + '/seats')
+        setSeats(current)
+        return current
+      }}/> : !error && <p>{event.on_sale ? 'Loading seats…' : 'Sales closed'}</p>}
     </>}
   </>
 }

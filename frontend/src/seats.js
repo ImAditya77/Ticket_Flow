@@ -1,3 +1,8 @@
+export function remainingSeconds(hold, current) {
+  const duration = Date.parse(hold.expires_at) - Date.parse(hold.server_time)
+  return Math.max(0, Math.ceil((duration - (current - hold.received)) / 1000))
+}
+
 export function toggleSeat(selected, seat) {
   if (seat.status !== 'AVAILABLE') return selected
   return selected.some(item => item.id === seat.id)

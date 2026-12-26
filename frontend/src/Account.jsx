@@ -86,6 +86,8 @@ export default function Account() {
           return
         }
         setSession(await request('auth/login', { email, password }))
+        const eventId = new URLSearchParams(location.search).get('event')
+        if (/^[a-f0-9]{32}$/.test(eventId)) location.assign('/events/' + eventId)
         setVisible(false)
         return
       }

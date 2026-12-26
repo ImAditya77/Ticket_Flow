@@ -1,0 +1,1456 @@
+{
+  "commit": "c99d0b2e95227866a7bd26fbd9096eb640c240a9",
+  "utc": "2026-12-26T19:07:15.324090+00:00",
+  "mysql": "8.4.11",
+  "isolation": "REPEATABLE-READ",
+  "max_connections": 151,
+  "http_pool": 100,
+  "db_pool": 5,
+  "max_overflow": 10,
+  "workers": 1,
+  "uvicorn": "0.58.0",
+  "rounds": [
+    {
+      "summary": {
+        "statuses": {
+          "409": 99,
+          "201": 1
+        },
+        "database": {
+          "active": 1,
+          "reserved": 1,
+          "items": 1,
+          "owner_matches": true
+        },
+        "passed": true,
+        "spread_ms": 54.546,
+        "median_ms": 810.9955,
+        "p95_ms": 1105.424,
+        "max_ms": 1113.006
+      },
+      "results": [
+        {
+          "customer": 0,
+          "start_ms": 0.082,
+          "elapsed_ms": 483.061,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 1,
+          "start_ms": 11.789,
+          "elapsed_ms": 511.699,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 2,
+          "start_ms": 12.639,
+          "elapsed_ms": 459.736,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 3,
+          "start_ms": 13.129,
+          "elapsed_ms": 469.013,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 4,
+          "start_ms": 14.024,
+          "elapsed_ms": 417.237,
+          "status": 201,
+          "code": null
+        },
+        {
+          "customer": 5,
+          "start_ms": 14.415,
+          "elapsed_ms": 474.469,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 6,
+          "start_ms": 14.793,
+          "elapsed_ms": 488.421,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 7,
+          "start_ms": 15.183,
+          "elapsed_ms": 520.792,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 8,
+          "start_ms": 15.551,
+          "elapsed_ms": 539.253,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 9,
+          "start_ms": 15.926,
+          "elapsed_ms": 520.823,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 10,
+          "start_ms": 16.299,
+          "elapsed_ms": 536.291,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 11,
+          "start_ms": 16.656,
+          "elapsed_ms": 556.922,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 12,
+          "start_ms": 17.041,
+          "elapsed_ms": 564.827,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 13,
+          "start_ms": 17.411,
+          "elapsed_ms": 573.769,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 14,
+          "start_ms": 17.769,
+          "elapsed_ms": 546.466,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 15,
+          "start_ms": 18.156,
+          "elapsed_ms": 548.113,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 16,
+          "start_ms": 18.525,
+          "elapsed_ms": 564.826,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 17,
+          "start_ms": 18.889,
+          "elapsed_ms": 570.449,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 18,
+          "start_ms": 19.251,
+          "elapsed_ms": 583.636,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 19,
+          "start_ms": 19.626,
+          "elapsed_ms": 577.857,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 20,
+          "start_ms": 20.005,
+          "elapsed_ms": 598.812,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 21,
+          "start_ms": 20.375,
+          "elapsed_ms": 589.902,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 22,
+          "start_ms": 20.745,
+          "elapsed_ms": 596.574,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 23,
+          "start_ms": 21.111,
+          "elapsed_ms": 598.544,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 24,
+          "start_ms": 21.469,
+          "elapsed_ms": 611.963,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 25,
+          "start_ms": 21.831,
+          "elapsed_ms": 612.531,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 26,
+          "start_ms": 22.204,
+          "elapsed_ms": 626.684,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 27,
+          "start_ms": 22.57,
+          "elapsed_ms": 632.45,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 28,
+          "start_ms": 22.926,
+          "elapsed_ms": 633.595,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 29,
+          "start_ms": 23.295,
+          "elapsed_ms": 647.635,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 30,
+          "start_ms": 23.661,
+          "elapsed_ms": 655.401,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 31,
+          "start_ms": 24.029,
+          "elapsed_ms": 663.751,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 32,
+          "start_ms": 24.387,
+          "elapsed_ms": 672.64,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 33,
+          "start_ms": 25.19,
+          "elapsed_ms": 673.289,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 34,
+          "start_ms": 25.939,
+          "elapsed_ms": 692.064,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 35,
+          "start_ms": 26.453,
+          "elapsed_ms": 689.951,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 36,
+          "start_ms": 26.917,
+          "elapsed_ms": 707.33,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 37,
+          "start_ms": 27.376,
+          "elapsed_ms": 715.829,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 38,
+          "start_ms": 27.859,
+          "elapsed_ms": 716.981,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 39,
+          "start_ms": 28.301,
+          "elapsed_ms": 734.326,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 40,
+          "start_ms": 28.678,
+          "elapsed_ms": 735.274,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 41,
+          "start_ms": 29.047,
+          "elapsed_ms": 750.78,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 42,
+          "start_ms": 29.406,
+          "elapsed_ms": 757.72,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 43,
+          "start_ms": 29.782,
+          "elapsed_ms": 759.375,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 44,
+          "start_ms": 30.163,
+          "elapsed_ms": 773.492,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 45,
+          "start_ms": 30.527,
+          "elapsed_ms": 774.316,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 46,
+          "start_ms": 30.881,
+          "elapsed_ms": 787.505,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 47,
+          "start_ms": 31.251,
+          "elapsed_ms": 788.681,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 48,
+          "start_ms": 31.643,
+          "elapsed_ms": 796.637,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 49,
+          "start_ms": 32.011,
+          "elapsed_ms": 810.473,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 50,
+          "start_ms": 32.374,
+          "elapsed_ms": 811.518,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 51,
+          "start_ms": 32.751,
+          "elapsed_ms": 825.156,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 52,
+          "start_ms": 33.116,
+          "elapsed_ms": 826.283,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 53,
+          "start_ms": 33.474,
+          "elapsed_ms": 840.236,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 54,
+          "start_ms": 33.845,
+          "elapsed_ms": 847.443,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 55,
+          "start_ms": 34.217,
+          "elapsed_ms": 848.492,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 56,
+          "start_ms": 34.582,
+          "elapsed_ms": 864.353,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 57,
+          "start_ms": 34.942,
+          "elapsed_ms": 865.518,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 58,
+          "start_ms": 35.305,
+          "elapsed_ms": 874.493,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 59,
+          "start_ms": 35.673,
+          "elapsed_ms": 889.004,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 60,
+          "start_ms": 36.044,
+          "elapsed_ms": 890.312,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 61,
+          "start_ms": 36.406,
+          "elapsed_ms": 905.1,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 62,
+          "start_ms": 36.763,
+          "elapsed_ms": 906.551,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 63,
+          "start_ms": 39.119,
+          "elapsed_ms": 919.534,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 64,
+          "start_ms": 39.602,
+          "elapsed_ms": 920.35,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 65,
+          "start_ms": 40.009,
+          "elapsed_ms": 927.337,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 66,
+          "start_ms": 40.393,
+          "elapsed_ms": 943.634,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 67,
+          "start_ms": 40.773,
+          "elapsed_ms": 941.514,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 68,
+          "start_ms": 41.224,
+          "elapsed_ms": 950.848,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 69,
+          "start_ms": 42.385,
+          "elapsed_ms": 964.408,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 70,
+          "start_ms": 42.987,
+          "elapsed_ms": 965.764,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 71,
+          "start_ms": 43.563,
+          "elapsed_ms": 980.956,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 72,
+          "start_ms": 44.097,
+          "elapsed_ms": 978.188,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 73,
+          "start_ms": 44.511,
+          "elapsed_ms": 998.613,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 74,
+          "start_ms": 44.911,
+          "elapsed_ms": 999.412,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 75,
+          "start_ms": 45.299,
+          "elapsed_ms": 1012.765,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 76,
+          "start_ms": 45.679,
+          "elapsed_ms": 1021.157,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 77,
+          "start_ms": 46.064,
+          "elapsed_ms": 1019.524,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 78,
+          "start_ms": 46.463,
+          "elapsed_ms": 1027.096,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 79,
+          "start_ms": 46.843,
+          "elapsed_ms": 1041.033,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 80,
+          "start_ms": 47.22,
+          "elapsed_ms": 1043.554,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 81,
+          "start_ms": 47.586,
+          "elapsed_ms": 1055.923,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 82,
+          "start_ms": 47.991,
+          "elapsed_ms": 1054.186,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 83,
+          "start_ms": 48.376,
+          "elapsed_ms": 1066.609,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 84,
+          "start_ms": 48.748,
+          "elapsed_ms": 1067.601,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 85,
+          "start_ms": 49.115,
+          "elapsed_ms": 1081.237,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 86,
+          "start_ms": 49.5,
+          "elapsed_ms": 1079.042,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 87,
+          "start_ms": 49.876,
+          "elapsed_ms": 1089.087,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 88,
+          "start_ms": 50.258,
+          "elapsed_ms": 1090.893,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 89,
+          "start_ms": 50.634,
+          "elapsed_ms": 1098.781,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 90,
+          "start_ms": 51.013,
+          "elapsed_ms": 1097.063,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 91,
+          "start_ms": 51.387,
+          "elapsed_ms": 1102.305,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 92,
+          "start_ms": 51.76,
+          "elapsed_ms": 1100.584,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 93,
+          "start_ms": 52.144,
+          "elapsed_ms": 1104.284,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 94,
+          "start_ms": 52.636,
+          "elapsed_ms": 1105.424,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 95,
+          "start_ms": 53.022,
+          "elapsed_ms": 1107.939,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 96,
+          "start_ms": 53.404,
+          "elapsed_ms": 1108.932,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 97,
+          "start_ms": 53.794,
+          "elapsed_ms": 1112.141,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 98,
+          "start_ms": 54.199,
+          "elapsed_ms": 1110.4,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 99,
+          "start_ms": 54.628,
+          "elapsed_ms": 1113.006,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "statuses": {
+          "409": 99,
+          "201": 1
+        },
+        "database": {
+          "active": 1,
+          "reserved": 1,
+          "items": 1,
+          "owner_matches": true
+        },
+        "passed": true,
+        "spread_ms": 50.552,
+        "median_ms": 785.101,
+        "p95_ms": 1061.97,
+        "max_ms": 1068.409
+      },
+      "results": [
+        {
+          "customer": 0,
+          "start_ms": 0.156,
+          "elapsed_ms": 520.411,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 1,
+          "start_ms": 1.029,
+          "elapsed_ms": 462.161,
+          "status": 201,
+          "code": null
+        },
+        {
+          "customer": 2,
+          "start_ms": 1.613,
+          "elapsed_ms": 546.261,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 3,
+          "start_ms": 2.03,
+          "elapsed_ms": 525.73,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 4,
+          "start_ms": 2.577,
+          "elapsed_ms": 507.799,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 5,
+          "start_ms": 3.122,
+          "elapsed_ms": 525.545,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 6,
+          "start_ms": 3.771,
+          "elapsed_ms": 542.066,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 7,
+          "start_ms": 4.369,
+          "elapsed_ms": 543.142,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 8,
+          "start_ms": 4.958,
+          "elapsed_ms": 551.596,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 9,
+          "start_ms": 5.447,
+          "elapsed_ms": 550.015,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 10,
+          "start_ms": 5.892,
+          "elapsed_ms": 562.497,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 11,
+          "start_ms": 6.381,
+          "elapsed_ms": 585.988,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 12,
+          "start_ms": 6.883,
+          "elapsed_ms": 570.794,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 13,
+          "start_ms": 7.309,
+          "elapsed_ms": 579.49,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 14,
+          "start_ms": 7.703,
+          "elapsed_ms": 569.581,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 15,
+          "start_ms": 8.116,
+          "elapsed_ms": 567.997,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 16,
+          "start_ms": 8.514,
+          "elapsed_ms": 575.575,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 17,
+          "start_ms": 8.914,
+          "elapsed_ms": 577.441,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 18,
+          "start_ms": 9.301,
+          "elapsed_ms": 590.66,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 19,
+          "start_ms": 9.657,
+          "elapsed_ms": 598.929,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 20,
+          "start_ms": 10.023,
+          "elapsed_ms": 591.845,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 21,
+          "start_ms": 10.387,
+          "elapsed_ms": 598.981,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 22,
+          "start_ms": 10.748,
+          "elapsed_ms": 612.158,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 23,
+          "start_ms": 11.126,
+          "elapsed_ms": 612.669,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 24,
+          "start_ms": 11.477,
+          "elapsed_ms": 613.197,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 25,
+          "start_ms": 11.847,
+          "elapsed_ms": 625.486,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 26,
+          "start_ms": 12.464,
+          "elapsed_ms": 631.092,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 27,
+          "start_ms": 12.857,
+          "elapsed_ms": 640.807,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 28,
+          "start_ms": 13.26,
+          "elapsed_ms": 641.389,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 29,
+          "start_ms": 13.633,
+          "elapsed_ms": 646.666,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 30,
+          "start_ms": 13.994,
+          "elapsed_ms": 661.508,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 31,
+          "start_ms": 14.371,
+          "elapsed_ms": 662.684,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 32,
+          "start_ms": 14.747,
+          "elapsed_ms": 669.302,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 33,
+          "start_ms": 15.117,
+          "elapsed_ms": 681.751,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 34,
+          "start_ms": 15.506,
+          "elapsed_ms": 680.431,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 35,
+          "start_ms": 15.999,
+          "elapsed_ms": 693.45,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 36,
+          "start_ms": 16.442,
+          "elapsed_ms": 694.139,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 37,
+          "start_ms": 16.833,
+          "elapsed_ms": 707.278,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 38,
+          "start_ms": 17.344,
+          "elapsed_ms": 705.726,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 39,
+          "start_ms": 17.858,
+          "elapsed_ms": 718.164,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 40,
+          "start_ms": 18.643,
+          "elapsed_ms": 724.036,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 41,
+          "start_ms": 19.14,
+          "elapsed_ms": 724.464,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 42,
+          "start_ms": 19.571,
+          "elapsed_ms": 730.384,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 43,
+          "start_ms": 19.978,
+          "elapsed_ms": 744.025,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 44,
+          "start_ms": 20.437,
+          "elapsed_ms": 744.59,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 45,
+          "start_ms": 20.844,
+          "elapsed_ms": 757.655,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 46,
+          "start_ms": 21.239,
+          "elapsed_ms": 756.204,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 47,
+          "start_ms": 21.62,
+          "elapsed_ms": 772.498,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 48,
+          "start_ms": 22.008,
+          "elapsed_ms": 770.841,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 49,
+          "start_ms": 22.398,
+          "elapsed_ms": 784.669,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 50,
+          "start_ms": 22.78,
+          "elapsed_ms": 785.533,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 51,
+          "start_ms": 23.159,
+          "elapsed_ms": 791.571,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 52,
+          "start_ms": 23.579,
+          "elapsed_ms": 798.399,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 53,
+          "start_ms": 24.02,
+          "elapsed_ms": 811.747,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 54,
+          "start_ms": 24.418,
+          "elapsed_ms": 809.946,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 55,
+          "start_ms": 24.803,
+          "elapsed_ms": 823.261,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 56,
+          "start_ms": 25.193,
+          "elapsed_ms": 824.191,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 57,
+          "start_ms": 25.56,
+          "elapsed_ms": 836.835,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 58,
+          "start_ms": 25.917,
+          "elapsed_ms": 837.808,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 59,
+          "start_ms": 26.299,
+          "elapsed_ms": 850.591,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 60,
+          "start_ms": 26.718,
+          "elapsed_ms": 851.476,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 61,
+          "start_ms": 27.112,
+          "elapsed_ms": 858.094,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 62,
+          "start_ms": 27.511,
+          "elapsed_ms": 864.977,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 63,
+          "start_ms": 27.949,
+          "elapsed_ms": 877.501,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 64,
+          "start_ms": 28.464,
+          "elapsed_ms": 878.365,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 65,
+          "start_ms": 28.935,
+          "elapsed_ms": 891.388,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 66,
+          "start_ms": 29.413,
+          "elapsed_ms": 892.348,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 67,
+          "start_ms": 29.909,
+          "elapsed_ms": 905.585,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 68,
+          "start_ms": 30.485,
+          "elapsed_ms": 906.6,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 69,
+          "start_ms": 31.068,
+          "elapsed_ms": 918.698,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 70,
+          "start_ms": 32.042,
+          "elapsed_ms": 919.827,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 71,
+          "start_ms": 32.925,
+          "elapsed_ms": 927.686,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 72,
+          "start_ms": 33.6,
+          "elapsed_ms": 936.323,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 73,
+          "start_ms": 34.147,
+          "elapsed_ms": 947.926,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 74,
+          "start_ms": 34.649,
+          "elapsed_ms": 948.633,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 75,
+          "start_ms": 35.26,
+          "elapsed_ms": 960.182,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 76,
+          "start_ms": 35.981,
+          "elapsed_ms": 961.109,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 77,
+          "start_ms": 37.003,
+          "elapsed_ms": 972.852,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 78,
+          "start_ms": 38.002,
+          "elapsed_ms": 973.699,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 79,
+          "start_ms": 38.765,
+          "elapsed_ms": 985.859,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 80,
+          "start_ms": 39.393,
+          "elapsed_ms": 983.621,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 81,
+          "start_ms": 39.977,
+          "elapsed_ms": 996.191,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 82,
+          "start_ms": 40.591,
+          "elapsed_ms": 998.041,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 83,
+          "start_ms": 41.21,
+          "elapsed_ms": 1020.082,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 84,
+          "start_ms": 42.067,
+          "elapsed_ms": 1021.631,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 85,
+          "start_ms": 42.86,
+          "elapsed_ms": 1032.789,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 86,
+          "start_ms": 43.445,
+          "elapsed_ms": 1034.766,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 87,
+          "start_ms": 43.944,
+          "elapsed_ms": 1048.61,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 88,
+          "start_ms": 44.561,
+          "elapsed_ms": 1046.666,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 89,
+          "start_ms": 45.219,
+          "elapsed_ms": 1053.766,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 90,
+          "start_ms": 45.762,
+          "elapsed_ms": 1054.965,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 91,
+          "start_ms": 46.356,
+          "elapsed_ms": 1058.11,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 92,
+          "start_ms": 47.028,
+          "elapsed_ms": 1058.801,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 93,
+          "start_ms": 47.435,
+          "elapsed_ms": 1061.024,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 94,
+          "start_ms": 47.829,
+          "elapsed_ms": 1061.97,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 95,
+          "start_ms": 48.308,
+          "elapsed_ms": 1063.967,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 96,
+          "start_ms": 48.837,
+          "elapsed_ms": 1064.768,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 97,
+          "start_ms": 49.317,
+          "elapsed_ms": 1067.794,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 98,
+          "start_ms": 49.851,
+          "elapsed_ms": 1065.881,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        },
+        {
+          "customer": 99,
+          "start_ms": 50.708,
+          "elapsed_ms": 1068.409,
+          "status": 409,
+          "code": "SEAT_TAKEN"
+        }
+      ]
+    }
+  ]
+}

@@ -54,6 +54,8 @@
 .row-seats button[aria-pressed=true] { background:var(--accent); color:white }
 .row-seats button:disabled,.layout-toggle[aria-pressed=true] { background:#e5e6ee; border-color:#e5e6ee; color:#797989; text-decoration:line-through }
 .aisle { margin-left:18px }
+.row-seats button:disabled[aria-pressed=true] { color:white; background:var(--accent); text-decoration:none }
+.countdown { font-size:42px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin:12px 0 }
 .catalog button:focus-visible,.catalog a:focus-visible { outline:3px solid #df743c; outline-offset:2px }
 .picked { width:100%; padding:12px 0; border-bottom:1px solid #eee; font-size:14px }
 .picked span { flex:1; text-align:left }

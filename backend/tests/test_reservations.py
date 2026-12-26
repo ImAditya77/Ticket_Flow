@@ -98,6 +98,18 @@ async def test_reclaim_and_stale_worker(demo):
         assert db.get(Reservation, seat.reservation_id).customer_id == demo.users[1]
 
 
+async def test_expiry_races_rebooking(demo):
+    code = (await hold(demo, 0, 5, 6)).json()["id"]
+    overdue(code)
+    _, result = await asyncio.gather(asyncio.to_thread(expire_batch), hold(demo, 1, 5, 6))
+    assert result.status_code == 201
+    with Session(engine) as db:
+        for number in (5, 6):
+            seat = db.get(EventSeat, demo.seats[number])
+            assert seat.version == 3
+            assert db.get(Reservation, seat.reservation_id).public_code == result.json()["id"]
+
+
 async def test_sales_cutoff(demo):
     with Session(engine) as db, db.begin():
         db.execute(update(Event).where(Event.id == demo.event_id).values(

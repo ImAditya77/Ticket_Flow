@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groupRows, subtotal, toggleSeat } from '../src/seats.js'
+import { groupRows, remainingSeconds, subtotal, toggleSeat } from '../src/seats.js'
+
+test('countdown uses server time, survives reload and stops at the deadline', () => {
+  const active = {received:5000, server_time:'2027-01-01T10:00:00Z', expires_at:'2027-01-01T10:05:00Z'}
+  assert.equal(remainingSeconds(active,5000),300)
+  assert.equal(remainingSeconds(active,304999),1)
+  assert.equal(remainingSeconds(active,305000),0)
+  assert.equal(remainingSeconds(active,999999),0)
+  assert.equal(remainingSeconds({...active,server_time:'2027-01-01T10:04:30Z'},6000),29)
+})
 
 const gold = { id: 1, section: 'Main', row: 'A', number: 10, status: 'AVAILABLE', price_paise: 250000 }
 const silver = { ...gold, id: 2, section: 'Balcony', price_paise: 100050 }

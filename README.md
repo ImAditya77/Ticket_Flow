@@ -1,6 +1,6 @@
 # TicketFlow
 
-Phase 4 adds event discovery, venue layouts, staff publishing and a seat-selection preview. Seat holds, checkout and ticket sales are planned for later phases.
+Phase 5 adds five-minute group reservations, automatic expiry and concurrency checks to the event catalogue. Live WebSocket updates and checkout are planned for later phases.
 
 ## Native Windows setup
 
@@ -33,7 +33,7 @@ After running the database setup below, open [TicketFlow](http://127.0.0.1:5173)
 
 ## Event discovery and publishing
 
-Browse without signing in. Filter by search text, city, category, venue-local date and maximum price in rupees. Open a concert and select A10 and A11 with a pointer or the keyboard. The subtotal is ₹5,000 before fees. Seat selections are local previews and clear on reload.
+Browse without signing in. Filter by search text, city, category, venue-local date and maximum price in rupees. Sign in as a customer and select A10 and A11 with a pointer or the keyboard. The example subtotal is ₹5,000 plus a flat ₹100 booking fee. Choose **Hold for 5 minutes**. The countdown and quoted prices come from the server. Refresh the same tab to restore the hold, or choose **Release seats** to free the group immediately. Closing the tab leaves the hold in place until expiry.
 
 For native Windows development, create separate staff accounts with unused email addresses. These commands prompt for passwords without putting them in shell history. They leave the original seed accounts alone.
 
@@ -48,6 +48,12 @@ Pop-Location
 2. Create a draft using your browser's local time. Set prices and tiers, block any unavailable seats, save and submit for review.
 3. Sign in separately as the admin. Review capacity and pricing, enter a reason, then publish or return the draft for changes.
 4. Published future events appear on the homepage. The public seat map closes at the sales cutoff. The two seeded concerts are dated relative to the first seed run and eventually leave the catalogue.
+
+## Reservation lifecycle
+
+The API uses the public event code and the inventory IDs from the seat map. POST `/api/reservations` accepts `event_id` and `event_seat_ids` with a customer bearer token and a unique `Idempotency-Key`. Repeat the same key and seat set after a lost response. GET and DELETE `/api/reservations/{code}` check ownership. Each group has a single deadline. The MVP accepts up to 100 seats per request and 15 hold attempts per customer per minute.
+
+The transaction locks the event for shared access and each requested inventory row in ascending primary key order. A conflict rolls the entire group back with HTTP 409. A reservation stores prices in integer paise and releases the database locks on commit. The API starts an expiry task that checks up to 100 overdue groups every five seconds. A request encountering a stale hold also performs guarded group cleanup before retrying. New holds require a full five minutes before the sales cutoff.
 
 ## Docker Compose alternative
 
@@ -120,3 +126,20 @@ try {
     Pop-Location
 }
 ```
+
+### 100-customer experiment
+
+Run the following from the project root with the seeded, disposable MySQL test database available. The harness creates temporary customers and authenticated sessions, runs a single Uvicorn worker on loopback and releases 100 HTTP requests from a shared barrier. Each round uses fresh inventory. It checks the allocation and winning owner in MySQL before removing the fixtures. Use a dedicated test schema because the normal expiry worker is enabled.
+
+```powershell
+Push-Location backend
+$env:MYSQL_DATABASE = "ticketflow_phase2_test"
+try {
+    .venv/Scripts/python.exe -m tests.race
+} finally {
+    Remove-Item Env:MYSQL_DATABASE
+    Pop-Location
+}
+```
+
+Both rounds on [the measured revision](backend/reports/race-20261226-190718.json) returned one HTTP 201 and 99 HTTP 409 seat conflicts. MySQL contained one active hold per round. These local contention checks do not measure production throughput. The report includes the revision, settings, launch spread and individual request latencies. The expiry tests advance stored timestamps or inject the exact deadline. Payment confirmation at expiry remains a checkout test for Phase 7.
