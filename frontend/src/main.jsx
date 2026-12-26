@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Database, Monitor, RefreshCw, Server, Ticket } from 'lucide-react'
 import './styles.css'
 import Account from './Account'
+import Catalog from './Catalog'
 
 async function probe(path, expected) {
   try {
@@ -61,6 +62,10 @@ function App() {
   )
 }
 
-const statusPage = window.location.pathname === '/status'
-document.title = statusPage ? 'TicketFlow · System status' : 'TicketFlow · Account'
-createRoot(document.getElementById('root')).render(statusPage ? <App /> : <Account />)
+const path = location.pathname
+const account = ['/account', '/manage'].includes(path)
+const code = path.match(/^\/events\/([a-z0-9]+)$/i)?.[1]
+document.title = 'TicketFlow · ' + (path === '/status' ? 'System status' : account ? 'Account' : 'Discover events')
+createRoot(document.getElementById('root')).render(
+  path === '/status' ? <App /> : account ? <Account /> : <Catalog code={code} />
+)

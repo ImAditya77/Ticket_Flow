@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from app import auth
 from app.database import engine
 from app.main import app
-from app.models import User
+from app.models import Event, User
+from app.seed import SHOWS
 
 pytestmark = [
     pytest.mark.anyio,
@@ -26,6 +27,13 @@ def anyio_backend():
 @pytest.fixture
 async def api():
     with engine.connect() as connection, connection.begin() as transaction:
+        # Keep the catalogue test independent of the original seed date.
+        start = datetime.now(UTC).replace(tzinfo=None) + timedelta(days=10)
+        for offset, code in enumerate(SHOWS):
+            showtime = start + timedelta(days=offset)
+            connection.execute(Event.__table__.update().where(Event.public_code == code).values(
+                starts_at=showtime, sales_close_at=showtime - timedelta(hours=1)))
+
         def override():
             with Session(connection, expire_on_commit=False, join_transaction_mode="create_savepoint") as db:
                 yield db
@@ -49,7 +57,7 @@ async def api():
 
 async def test_public_catalogue(api):
     client, _ = api
-    page = (await client.get("events", params={"limit": 1})).json()
+    page = (await client.get("events", params={"limit": 1, "q": "Lucknow Live"})).json()
     assert page["next_cursor"]
     first = page["items"][0]
     more = (await client.get("events", params={"cursor": page["next_cursor"]})).json()

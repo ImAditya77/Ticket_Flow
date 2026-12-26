@@ -1,0 +1,89 @@
+.catalog { max-width:1170px; margin:auto; padding:0 32px 80px; color:#211d39; --accent:#5740ce; overflow-wrap:anywhere }
+.topbar,.brand,.profile-link,.filters label,.heading,.date,.place,.event-card footer,.event-card footer span,.legend,.legend span,.picked,.back,.actions { display:flex; align-items:center; gap:8px }
+.topbar,.heading,.event-card footer { justify-content:space-between }
+.topbar { height:88px }
+.brand { font-size:25px; font-weight:800; letter-spacing:-1px }
+.brand svg { color:var(--accent); transform:rotate(-14deg) }
+.profile-link,.secondary { font-size:14px; font-weight:600; border:1px solid #dad9e4; background:white; border-radius:12px; padding:10px 16px }
+.profile-link:hover,.secondary:hover { background:#f1edff }
+.hero { position:relative; overflow:hidden; border-radius:26px; background:#241752; color:white }
+.hero svg { position:absolute; right:0; top:0; height:100%; width:64% }
+.hero div { position:relative; z-index:1; padding:40px 5% }
+.hero h1 { font-size:clamp(50px,6vw,78px); font-weight:780; letter-spacing:-.055em; line-height:.96; margin:15px 0 18px }
+.hero h1 span,.hero .kicker { color:#d4fa8c }
+.kicker { font-size:12px; letter-spacing:.2em; font-weight:bold }
+.filters { background:white; border:1px solid #e7e5ee; padding:12px; display:grid; grid-template-columns:1.8fr 1fr 1fr 1.2fr .85fr auto; border-radius:17px; align-items:center; gap:6px; margin:18px 0 38px; box-shadow:0 4px 14px #23185306 }
+.filters label { border-right:1px solid #e2dfeb; padding:6px 12px; min-width:0; color:#605c76 }
+.filters input { min-width:0; width:100%; font-size:14px; color:#201c38 }
+.filters input::placeholder { color:#6b687d }
+.filters svg { flex:none }
+.primary { background:var(--accent); padding:12px 24px; color:white; border-radius:11px; font-weight:600; font-size:14px }
+.primary:hover { background:#3926ac }
+.primary:disabled { opacity:.55 }
+.heading { margin:24px 0 18px }
+.catalog h2,.catalog h3,.detail h1 { font-weight:730; line-height:1.2; letter-spacing:-.035em }
+.catalog h2 { font-size:26px }
+.catalog h3 { font-size:23px; margin:8px 0 }
+.cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px }
+.event-card,.panel { border:1px solid #e2e1eb; border-radius:20px; background:white; overflow:hidden }
+.event-card:hover { box-shadow:0 10px 30px #26175c12; border-color:#b7afe6 }
+.art { position:relative; overflow:hidden; background:#241752; aspect-ratio:2.5 }
+.art svg,.art img { width:100%; height:100%; object-fit:cover }
+.art span { position:absolute; top:18px; left:18px; border-radius:24px; background:#fffcf5; padding:5px 14px; font-size:13px; font-weight:650 }
+.event-body,.panel { padding:24px }
+.date,.event-card footer span,.link,.heading a,.back { color:var(--accent); font-size:14px; font-weight:650 }
+.place,.muted { color:#656276; font-size:14px }
+.event-card footer { border-top:1px solid #ecebf2; margin-top:18px; padding-top:16px }
+.detail,.seat-layout { display:grid; gap:26px; margin:24px 0 32px }
+.detail { grid-template-columns:2fr 3fr; align-items:center }
+.detail .art { border-radius:18px; aspect-ratio:1.85 }
+.detail h1 { font-size:clamp(28px,4vw,40px); margin:12px 0 }
+.description { white-space:pre-line; margin:12px 0 }
+.seat-layout { grid-template-columns:minmax(0,2fr) minmax(300px,1fr); align-items:start }
+.legend { gap:16px; font-size:13px; flex-wrap:wrap; margin:18px 0 28px }
+.legend span:before { content:""; width:14px; height:14px; border-radius:4px; border:1px solid #9284db }
+.legend span:nth-child(2):before { background:var(--accent) }
+.legend span:last-child:before { background:#e5e6ee; border-color:transparent }
+.stage { font-size:11px; font-weight:bold; letter-spacing:.22em; color:#797099; border-top:4px solid #b8acee; text-align:center; border-radius:50%; padding:10px; background:linear-gradient(#f0edfc,white) }
+.seat-scroll { overflow-x:auto; padding:4px 4px 14px }
+.seat-scroll fieldset { width:max-content; margin:18px auto 0 }
+.seat-scroll legend { font-size:13px; margin-bottom:8px; font-weight:600 }
+.row-seats { display:flex; gap:6px }
+.row-seats button,.layout-toggle { width:40px; height:40px; border:1px solid #9284db; border-radius:10px 10px 5px 5px; font-size:13px; font-weight:600; color:#4934ab }
+.row-seats button:enabled:hover { box-shadow:0 0 0 2px #9489dc }
+.row-seats button[aria-pressed=true] { background:var(--accent); color:white }
+.row-seats button:disabled,.layout-toggle[aria-pressed=true] { background:#e5e6ee; border-color:#e5e6ee; color:#797989; text-decoration:line-through }
+.aisle { margin-left:18px }
+.catalog button:focus-visible,.catalog a:focus-visible { outline:3px solid #df743c; outline-offset:2px }
+.picked { width:100%; padding:12px 0; border-bottom:1px solid #eee; font-size:14px }
+.picked span { flex:1; text-align:left }
+.muted { margin:16px 0 0 }
+.catalog [role=alert] { color:#a12d36; margin:16px 0 }
+.actions { flex-wrap:wrap; margin-top:16px }
+.staff { display:grid; gap:16px }
+.staff label { display:block; font-size:14px; font-weight:600 }
+.staff input,.staff select,.staff textarea { width:100%; padding:9px; border:1px solid #dad9e4; border-radius:8px; margin:4px 0; font-weight:400 }
+.staff-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; margin:12px 0 }
+@media(max-width:950px) {
+  .filters { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .seat-layout { grid-template-columns:100% }
+  .hero svg { width:70%; object-position:right }
+}
+@media(max-width:700px) {
+  .catalog { padding:0 16px 50px }
+  .topbar { height:74px }
+  .brand { font-size:21px }
+  .profile-link { padding:8px 12px; font-size:13px }
+  .hero div { padding:24px 24px 132px; background:linear-gradient(#241752 33%,transparent 80%) }
+  .hero div p:last-child { font-size:14px }
+  .hero svg { width:100%; height:62%; top:auto; bottom:0 }
+  .cards,.detail { grid-template-columns:100% }
+  .filters { grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px }
+  .filters label { border:1px solid #ecebf2; border-radius:9px; padding:9px 6px; height:44px }
+  .filters label:first-child { grid-column:1/-1 }
+  .filters .primary { grid-column:1/-1 }
+  .panel,.event-body { padding:18px }
+  .catalog h2 { font-size:22px }
+  .legend { gap:10px; font-size:12px }
+  .event-card footer { font-size:14px }
+}

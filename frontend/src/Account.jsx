@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, Ticket } from 'lucide-react'
+import Staff from './Staff'
 
-async function request(path, body, token) {
+async function request(path, body, token, method) {
   const response = await fetch('/api/' + path, {
-    method: path === 'users/me' ? 'PUT' : 'POST',
+    method: method || (path === 'users/me' ? 'PUT' : 'POST'),
     headers: {
       'Content-Type': 'application/json',
       ...(token && { Authorization: 'Bearer ' + token }),
@@ -49,6 +50,7 @@ export default function Account() {
   const [note, setNote] = useState('')
   const [visible, setVisible] = useState(false)
   const user = session?.user
+  const staff = ['ADMIN', 'ORGANISER'].includes(user?.role)
 
   useEffect(() => {
     request('auth/refresh').then(setSession).catch(e => {
@@ -106,18 +108,39 @@ export default function Account() {
     })
   }
 
+  if (staff && location.pathname === '/manage') {
+    async function api(path, method = 'GET', body) {
+      try {
+        return await request(path, body, session.access_token, method)
+      } catch (e) {
+        if (e.status !== 401) throw e
+        const renewed = await request('auth/refresh').catch(error => {
+          setSession(null)
+          throw error
+        })
+        setSession(renewed)
+        return request(path, body, renewed.access_token, method)
+      }
+    }
+    return <Staff api={api} admin={user.role === 'ADMIN'} />
+  }
+
   return (
     <main className="mx-auto max-w-5xl px-6 py-8 sm:py-12">
       <header className="mb-10 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+        <a href="/" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <Ticket className="-rotate-12 text-indigo-600" size={34} />TicketFlow
-        </div>
+        </a>
         <a href="/status" className="text-sm text-slate-600 hover:underline">System status</a>
       </header>
       <div className="grid gap-12 md:grid-cols-2 lg:gap-20">
         <Poster />
         <section className="my-auto w-full max-w-md justify-self-center py-6">
           <h1 className="text-3xl font-bold tracking-tight">{user ? 'Your profile' : register ? 'Create an account' : 'Welcome back'}</h1>
+          <div className="mt-3 flex gap-5 text-sm font-semibold text-indigo-700">
+            <a href="/">Browse events</a>
+            {staff && <a href="/manage">Manage events</a>}
+          </div>
           <p className="mt-2 mb-7 break-words text-slate-600">{user ? user.email + ' · ' + user.role : register ? 'Set up your TicketFlow customer profile.' : 'Sign in to your TicketFlow account.'}</p>
           <form key={user ? 'profile' : String(register)} onSubmit={submit} className="account grid gap-5">
             {(register || user) && <>

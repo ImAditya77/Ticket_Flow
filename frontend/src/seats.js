@@ -1,0 +1,20 @@
+export function toggleSeat(selected, seat) {
+  if (seat.status !== 'AVAILABLE') return selected
+  return selected.some(item => item.id === seat.id)
+    ? selected.filter(item => item.id !== seat.id)
+    : [...selected, seat]
+}
+
+export function subtotal(selected) {
+  return selected.reduce((sum, seat) => sum + seat.price_paise, 0)
+}
+
+export function groupRows(seats) {
+  const rows = new Map()
+  for (const seat of seats) {
+    const key = JSON.stringify([seat.section, seat.row])
+    if (!rows.has(key)) rows.set(key, [])
+    rows.get(key).push(seat)
+  }
+  return rows
+}

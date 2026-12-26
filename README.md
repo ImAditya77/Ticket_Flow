@@ -1,6 +1,6 @@
 # TicketFlow
 
-Phase 3 includes customer registration, sign-in, session renewal and profile editing. Event discovery and ticket sales are planned for later phases.
+Phase 4 adds event discovery, venue layouts, staff publishing and a seat-selection preview. Seat holds, checkout and ticket sales are planned for later phases.
 
 ## Native Windows setup
 
@@ -29,7 +29,25 @@ backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --rel
 npm.cmd run dev --prefix frontend -- --host 127.0.0.1
 ```
 
-After running the database setup below, open [TicketFlow](http://127.0.0.1:5173) to create an account or [system status](http://127.0.0.1:5173/status) to check all three services. Use Ctrl+C in each terminal to stop. Restart with the same three commands.
+After running the database setup below, open [TicketFlow](http://127.0.0.1:5173) to explore events, [My account](http://127.0.0.1:5173/account) for registration and sign-in, or [system status](http://127.0.0.1:5173/status) to check all three services. Use Ctrl+C in each terminal to stop. Restart with the same three commands.
+
+## Event discovery and publishing
+
+Browse without signing in. Filter by search text, city, category, venue-local date and maximum price in rupees. Open a concert and select A10 and A11 with a pointer or the keyboard. The subtotal is ₹5,000 before fees. Seat selections are local previews and clear on reload.
+
+For native Windows development, create separate staff accounts with unused email addresses. These commands prompt for passwords without putting them in shell history. They leave the original seed accounts alone.
+
+```powershell
+Push-Location backend
+.venv/Scripts/python.exe -m app.create_staff ORGANISER organiser@example.com
+.venv/Scripts/python.exe -m app.create_staff ADMIN admin@example.com
+Pop-Location
+```
+
+1. Sign in as the organiser and open [Manage events](http://127.0.0.1:5173/manage). Choose an existing venue or create rows, sections and aisle breaks.
+2. Create a draft using your browser's local time. Set prices and tiers, block any unavailable seats, save and submit for review.
+3. Sign in separately as the admin. Review capacity and pricing, enter a reason, then publish or return the draft for changes.
+4. Published future events appear on the homepage. The public seat map closes at the sales cutoff. The two seeded concerts are dated relative to the first seed run and eventually leave the catalogue.
 
 ## Docker Compose alternative
 
@@ -47,7 +65,7 @@ The native initializer generates JWT_SECRET for new installations. For older env
 
 Use the exact WEB_ORIGIN (default `http://127.0.0.1:5173`) in your browser. Login, refresh and logout require a matching Origin header. For HTTPS deployments set WEB_ORIGIN to the HTTPS site origin, which also enables the Secure cookie flag. Keep the frontend and API on the same origin through the proxy.
 
-Registration creates customers only. The account page keeps the 15-minute bearer token in memory. A seven-day HttpOnly cookie rotates on refresh, including page reload. Sign-out revokes the session. The API checks current account status and role in MySQL. Future staff routes can use `Depends(require_roles("ADMIN", "ORGANISER"))` alongside event ownership checks. The development rate limiter is process-local and counts attempts by direct client address, which can be shared behind a proxy.
+Registration creates customers only. The account page keeps the 15-minute bearer token in memory. A seven-day HttpOnly cookie rotates on refresh, including page reload. Sign-out revokes the session. The API checks current account status and role in MySQL. Staff routes enforce roles and event ownership. The development rate limiter is process-local and counts attempts by direct client address, which can be shared behind a proxy.
 
 ## Database setup
 
@@ -84,6 +102,7 @@ The schema is defined in `backend/app/models.py`. Generate changes from the back
 Push-Location backend
 .venv/Scripts/python.exe -m pytest -q
 Pop-Location
+npm.cmd test --prefix frontend
 npm.cmd run build --prefix frontend
 ```
 
