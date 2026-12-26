@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .database import check_database, engine
 from .auth import router
+from .events import router as events_router
 
 
 @asynccontextmanager
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="TicketFlow API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(events_router)
 
 
 @app.exception_handler(RequestValidationError)
