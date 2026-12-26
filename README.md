@@ -1,6 +1,6 @@
 # TicketFlow
 
-Phase 2 adds the MySQL 8.4 schema, Alembic migrations and demo data. The React status page checks FastAPI and database connectivity. Sign-in and sales are planned for later phases.
+Phase 3 includes customer registration, sign-in, session renewal and profile editing. Event discovery and ticket sales are planned for later phases.
 
 ## Native Windows setup
 
@@ -29,17 +29,25 @@ backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --rel
 npm.cmd run dev --prefix frontend -- --host 127.0.0.1
 ```
 
-Open [TicketFlow](http://127.0.0.1:5173) and check all three services. Use Ctrl+C in each terminal to stop. Restart with the same three commands.
+After running the database setup below, open [TicketFlow](http://127.0.0.1:5173) to create an account or [system status](http://127.0.0.1:5173/status) to check all three services. Use Ctrl+C in each terminal to stop. Restart with the same three commands.
 
 ## Docker Compose alternative
 
-With Docker Desktop running Linux containers, use the existing `.env` or copy `.env.example` to `.env` and replace both passwords with distinct random alphanumeric values. Stop native web and API processes first. Compose uses a separate MySQL volume and an internal database port.
+With Docker Desktop running Linux containers, use the existing `.env` or copy `.env.example` to `.env` and replace both passwords and JWT_SECRET with distinct random values (see below). Stop native web and API processes first. Compose uses a separate MySQL volume and an internal database port.
 
 ```powershell
 docker compose up --build
 ```
 
 Use `docker compose down` to stop the stack and keep the database volume.
+
+## Account configuration
+
+The native initializer generates JWT_SECRET for new installations. For older environments, generate a key with `python -c "import secrets; print(secrets.token_hex(32))"` and set JWT_SECRET in the ignored root `.env` before starting the API. Never commit the generated value. Run the database upgrade before using accounts.
+
+Use the exact WEB_ORIGIN (default `http://127.0.0.1:5173`) in your browser. Login, refresh and logout require a matching Origin header. For HTTPS deployments set WEB_ORIGIN to the HTTPS site origin, which also enables the Secure cookie flag. Keep the frontend and API on the same origin through the proxy.
+
+Registration creates customers only. The account page keeps the 15-minute bearer token in memory. A seven-day HttpOnly cookie rotates on refresh, including page reload. Sign-out revokes the session. The API checks current account status and role in MySQL. Future staff routes can use `Depends(require_roles("ADMIN", "ORGANISER"))` alongside event ownership checks. The development rate limiter is process-local and counts attempts by direct client address, which can be shared behind a proxy.
 
 ## Database setup
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Database, Monitor, RefreshCw, Server, Ticket } from 'lucide-react'
 import './styles.css'
+import Account from './Account'
 
 async function probe(path, expected) {
   try {
@@ -60,4 +61,6 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+const statusPage = window.location.pathname === '/status'
+document.title = statusPage ? 'TicketFlow · System status' : 'TicketFlow · Account'
+createRoot(document.getElementById('root')).render(statusPage ? <App /> : <Account />)
