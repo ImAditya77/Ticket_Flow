@@ -17,6 +17,8 @@ services:
     build: ./backend
     environment:
       MYSQL_HOST: db
+      JWT_SECRET: ${JWT_SECRET:?}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://127.0.0.1:5173}
       MYSQL_PORT: 3306
       MYSQL_DATABASE: ${MYSQL_DATABASE:?}
       MYSQL_USER: ${MYSQL_USER:?}

@@ -16,6 +16,7 @@ if not env.exists():
     template = (root / ".env.example").read_text()
     with env.open("x") as output:
         output.write(template.replace("replace_with_random_password", secrets.token_hex(24))
+                     .replace("replace_with_random_signing_key", secrets.token_hex(32))
                      .replace("replace_with_different_random_password", secrets.token_hex(24)))
 
 config = dotenv_values(env)

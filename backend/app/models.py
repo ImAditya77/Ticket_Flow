@@ -42,6 +42,14 @@ class User(Base):
     created_at: Mapped[Time] = mapped_column(server_default=text("CURRENT_TIMESTAMP(6)"))
 
 
+class RefreshSession(PublicRecord, Base):
+    __tablename__ = "refresh_sessions"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token_digest: Mapped[Digest] = mapped_column(unique=True)
+    expires_at: Mapped[Time] = mapped_column(index=True)
+    revoked_at: Mapped[Time | None]
+
+
 class Venue(Base):
     __tablename__ = "venues"
     name: Mapped[str] = mapped_column(String(160))
