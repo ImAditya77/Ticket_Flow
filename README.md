@@ -1,6 +1,6 @@
 # TicketFlow
 
-Phase 8 adds full booking cancellation, resale, organiser sales totals and online QR admission. Payments and reversals are simulated.
+Phase 9 adds fresh-database integration checks and a container workflow for the full booking and admission system. Payments and reversals are simulated.
 
 ## Native Windows setup
 
@@ -60,10 +60,10 @@ The transaction locks the event for shared access and each requested inventory r
 With Docker Desktop running Linux containers, use the existing `.env` or copy `.env.example` to `.env` and replace both passwords and JWT_SECRET with distinct random values (see below). Stop native web and API processes first. Compose uses a separate MySQL volume and an internal database port.
 
 ```powershell
-docker compose up --build
+docker compose up --build --wait
 ```
 
-Use `docker compose down` to stop the stack and keep the database volume.
+Compose waits for MySQL, runs Alembic in a one-shot migration container, then waits for API readiness before starting Nginx. The web image serves the compiled React application on [port 5173](http://127.0.0.1:5173), including direct page links and the API and WebSocket proxies. Ports remain bound to loopback. Use `docker compose down` to stop the stack and keep the database volume.
 
 ## Account configuration
 
@@ -85,11 +85,10 @@ Push-Location backend
 Pop-Location
 ```
 
-With Compose, use these commands from a second terminal instead.
+Compose applies migrations on startup. To add optional demo data after startup, run the following once.
 
 ```powershell
-docker compose run --rm api python -m alembic upgrade head
-docker compose run --rm api python -m app.seed
+docker compose exec api python -m app.seed
 ```
 
 The seed creates one admin, one organiser and two customers. Each account gets an independent random password unless you set `TICKETFLOW_DEMO_PASSWORD` before the first seed. Only Argon2 hashes are saved. Running the seed again leaves existing demo events and credentials unchanged.
@@ -127,6 +126,12 @@ Open the same published event in two browser windows. Select A10 and A11 in one 
 The browser subscribes at `/ws/events/{event_id}` before fetching the map. Each committed update carries only the public event code and the changed seat IDs, statuses and versions. Reservation responses establish ownership. The map ignores stale versions and refreshes on reconnect, on window focus and every 30 seconds.
 
 ## Verification
+
+### Phase 9 integration checks
+
+With the native project MySQL instance running on port 3307, run `backend/.venv/Scripts/python.exe scripts/check-local.py` from the repository root. It uses the local administrator account to create a unique temporary schema, runs migrations and checks for drift, seeds twice, runs the backend suite and both contention rounds, then removes its temporary grants and schema. Logs, JUnit results and race reports stay under `.local/checks/`. The regular development and test schemas are untouched.
+
+GitHub Actions runs on pull requests, pushes to main and branches under `phase-9/`, and manual dispatch. Each runner builds the API and web images, runs frontend tests during the build, starts the Compose stack with fresh MySQL credentials and checks migrations and seed replay. It runs the backend suite, exercises the Nginx HTTP and WebSocket routes with a disposable purchase and cancellation, then checks contention. Download the integration artifact from the workflow run for build and service logs, test results and race measurements. Artifacts expire after 14 days. CI neither publishes images nor deploys services.
 
 - [API documentation](http://127.0.0.1:8000/docs) lists the endpoints.
 - `GET /api/health` checks the API process. `GET /api/ready` runs a MySQL query and returns HTTP 503 if the database is unavailable.

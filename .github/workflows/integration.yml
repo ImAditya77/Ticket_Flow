@@ -1,0 +1,66 @@
+name: TicketFlow integration
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'phase-9/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: ticketflow-ci
+      MYSQL_DATABASE: ticketflow_ci_test
+      MYSQL_USER: ticketflow
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare ephemeral credentials
+        run: |
+          mkdir reports
+          for name in MYSQL_PASSWORD MYSQL_ROOT_PASSWORD JWT_SECRET; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Build images and test the frontend
+        shell: bash
+        run: |
+          docker compose config --quiet
+          docker compose --progress plain build 2>&1 | tee reports/build.log
+      - name: Start fresh MySQL, migrate and wait for the web proxy
+        run: docker compose up --no-build --wait --wait-timeout 180
+      - name: Check migrations and seed twice
+        run: |
+          docker compose exec -T api python -m alembic current --check-heads
+          docker compose exec -T api python -m alembic check
+          docker compose exec -T api python -m app.seed
+          docker compose exec -T api python -m app.seed
+      - name: Run MySQL tests, proxy smoke test and both contention rounds
+        shell: bash
+        run: |
+          docker compose run --rm --no-deps -T --user "$(id -u):$(id -g)" \
+            -v "$PWD/backend/tests:/srv/tests:ro" -v "$PWD/reports:/reports" \
+            -e GITHUB_SHA -e REPORT_DIR=/reports api sh -ec '
+              python -m pytest -q -p no:cacheprovider --junitxml=/reports/tests.xml
+              python -m tests.smoke http://web:8080
+              python -m tests.race
+            ' 2>&1 | tee reports/integration.log
+      - name: Collect logs
+        if: always()
+        run: docker compose logs --no-color > reports/compose.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-${{ github.sha }}
+          path: reports/
+          retention-days: 14
+      - name: Remove ephemeral services and test volume
+        if: always()
+        run: docker compose down --volumes --remove-orphans

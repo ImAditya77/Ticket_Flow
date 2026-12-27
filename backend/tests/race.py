@@ -1,6 +1,7 @@
 """Run from backend using python -m tests.race on a seeded *_test database."""
 import asyncio
 import json
+import os
 import socket
 import subprocess
 from collections import Counter
@@ -81,7 +82,9 @@ async def main():
         raise RuntimeError("Use a seeded *_test schema")
     with engine.connect() as db:
         settings = db.execute(text("SELECT VERSION(), @@transaction_isolation, @@max_connections")).one()
-    report = dict(commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+    revision = os.getenv("GITHUB_SHA") or subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True).strip()
+    report = dict(commit=revision,
                   utc=datetime.now(UTC).isoformat(), mysql=settings[0], isolation=settings[1],
                   max_connections=settings[2], http_pool=COUNT, db_pool=engine.pool.size(),
                   max_overflow=10, workers=1, uvicorn=uvicorn.__version__, rounds=[])
@@ -100,7 +103,8 @@ async def main():
         finally:
             server.should_exit = True
             await task
-    output = Path("reports") / ("race-" + datetime.now(UTC).strftime("%Y%m%d-%H%M%S") + ".json")
+    output = Path(os.getenv("REPORT_DIR", "reports")) / (
+        "race-" + datetime.now(UTC).strftime("%Y%m%d-%H%M%S") + ".json")
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(output)
