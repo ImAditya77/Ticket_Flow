@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groupRows, remainingSeconds, subtotal, toggleSeat } from '../src/seats.js'
+import { groupRows, mergeSeats, remainingSeconds, subtotal, toggleSeat } from '../src/seats.js'
+
+test('updates buffered during refresh win per seat and preserve map details', () => {
+  const first = {id: 1, row: 'A', version: 3, status: 'AVAILABLE'}
+  const second = {id: 2, row: 'B', version: 5, status: 'AVAILABLE'}
+  const changes = [1, 2].map(id => ({id, version: 4, status: 'RESERVED'}))
+  const map = mergeSeats([first, second], changes)
+  assert.deepEqual(map, [{...first, version: 4, status: 'RESERVED'}, second])
+  assert.deepEqual(mergeSeats(map, [first, {...second, status: 'BOOKED'}]), map)
+})
 
 test('countdown uses server time, survives reload and stops at the deadline', () => {
   const active = {received:5000, server_time:'2027-01-01T10:00:00Z', expires_at:'2027-01-01T10:05:00Z'}

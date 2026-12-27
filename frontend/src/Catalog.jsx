@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLiveSeats } from './useLiveSeats'
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Search, Ticket, UserRound, X } from 'lucide-react'
 import './catalog.css'
 import { groupRows, subtotal, toggleSeat } from './seats'
@@ -126,8 +127,9 @@ function Explore() {
   </>
 }
 
-function SeatMap({event, seats, refresh}) {
-  const {chosen, choose, hold, seconds, busy, message, login, uncertain, locked, retry, release}
+function SeatMap({event, seats, refresh, status}) {
+  const {chosen, choose, hold, seconds, busy, message, login, uncertain, locked, retry, release,
+    pay, pendingPayment, confirmed, reset}
     = useReservation(event, seats, refresh)
   const rows = groupRows(seats)
   function toggle(seat) {
@@ -135,7 +137,8 @@ function SeatMap({event, seats, refresh}) {
   }
   return <section className="seat-layout">
     <div className="panel">
-      <h2>{hold ? 'Your held seats' : 'Choose seats'}</h2>
+      <h2>{confirmed ? 'Seat map' : hold ? 'Your held seats' : 'Choose seats'}</h2>
+      <p className="muted" role="status">{status}</p>
       <div className="legend"><span>Available</span><span>Selected</span><span>Unavailable</span></div>
       <div className="stage">STAGE</div>
       <div className="seat-scroll">
@@ -147,14 +150,22 @@ function SeatMap({event, seats, refresh}) {
             return <button key={s.id} aria-label={description} title={description}
               className={i && row[i-1].aisle !== s.aisle ? 'aisle' : ''}
               disabled={locked || !event.holds_open || s.status !== 'AVAILABLE'}
-              aria-pressed={hold ? hold.event_seat_ids.includes(s.id) : chosen.includes(s)} onClick={() => toggle(s)}>{label}</button>
+              aria-pressed={hold ? hold.event_seat_ids.includes(s.id) : chosen.some(item => item.id === s.id)} onClick={() => toggle(s)}>{label}</button>
           })}</div>
         </fieldset>)}
       </div>
     </div>
     <aside className="panel">
-      {hold ? <>
-        <h2>{seconds ? 'Seats on hold' : 'Checking deadline'}</h2>
+      {confirmed ? <div role="status">
+        <h2>Booking confirmed</h2>
+        <p className="muted">Your tickets are ready. No real money was charged.</p>
+        <div className="actions"><a className="primary" href="/bookings">View my tickets</a>
+          <button className="link" onClick={reset}>Book more seats</button></div>
+      </div> : pendingPayment ? <>
+        <h2>Checking payment</h2>
+        <button disabled={busy} className="primary mt-4" onClick={() => pay()}>Check payment result</button>
+      </> : hold ? <>
+        <h2>{seconds ? 'Checkout' : 'Checking deadline'}</h2>
         <div className="countdown" role="timer" aria-label="Time remaining">
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </div>
@@ -163,8 +174,13 @@ function SeatMap({event, seats, refresh}) {
         </div>)}
         <div className="picked"><span>Booking fee</span>{money(hold.fee_paise)}</div>
         <div className="heading"><strong>Total</strong><strong>{money(hold.total_paise)}</strong></div>
-        <button disabled={busy || !seconds || login} className="secondary" onClick={release}>Release seats</button>
-        <p className="muted">Your seats release automatically when the timer ends. Checkout is coming in Phase 7.</p>
+        <p className="muted">Demo payment only. No real money will be charged. Your hold ends when the timer reaches zero.</p>
+        <div className="actions">
+          <button disabled={busy || !seconds || login} className="primary w-full" onClick={() => pay('SUCCESS')}>
+            Simulate payment · {money(hold.total_paise)}</button>
+          <button disabled={busy || !seconds || login} className="secondary" onClick={() => pay('FAILED')}>Simulate failure</button>
+          <button disabled={busy || !seconds || login} className="link" onClick={release}>Release seats</button>
+        </div>
       </> : <>
       <h2>Your selection</h2>
       {!chosen.length && <p className="muted">Select a seat to see its price here.</p>}
@@ -191,13 +207,12 @@ function SeatMap({event, seats, refresh}) {
 
 function Details({code}) {
   const [event, setEvent] = useState()
-  const [seats, setSeats] = useState()
+  const { seats, refresh, status } = useLiveSeats(event?.on_sale ? code : null)
   const [error, setError] = useState('')
   useEffect(() => {
     get('/' + code).then(data => {
       setEvent(data)
       document.title = data.title + ' · TicketFlow'
-      if (data.on_sale) return get('/' + code + '/seats').then(setSeats)
     }).catch(e => setError(e.message))
   }, [code])
   return <>
@@ -214,11 +229,8 @@ function Details({code}) {
           <p>{event.tiers.map(t => t.tier + ' ' + money(t.price_paise)).join('   ·   ')}</p>
         </div>
       </section>
-      {seats ? <SeatMap event={event} seats={seats} refresh={async () => {
-        const current = await get('/' + code + '/seats')
-        setSeats(current)
-        return current
-      }}/> : !error && <p>{event.on_sale ? 'Loading seats…' : 'Sales closed'}</p>}
+      {seats ? <SeatMap event={event} seats={seats} refresh={refresh} status={status}/>
+        : !error && <p role="status">{event.on_sale ? status : 'Sales closed'}</p>}
     </>}
   </>
 }

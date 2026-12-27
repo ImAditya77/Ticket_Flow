@@ -73,8 +73,8 @@ def throttle(request: Request):
     rate_limit(key)
 
 
-def rate_limit(key):
-    # Single API process for the MVP. Bound each key to 15 attempts per minute.
+def rate_limit(key, *, limit=15):
+    # Single API process for the MVP. Limit attempts per key per minute.
     with attempt_lock:
         cutoff = monotonic() - 60
         for address in list(attempts):
@@ -83,7 +83,7 @@ def rate_limit(key):
         times = attempts.setdefault(key, deque())
         while times and times[0] <= cutoff:
             times.popleft()
-        if len(times) >= 15:
+        if len(times) >= limit:
             raise HTTPException(429, "Too many attempts. Try again in a minute.")
         times.append(monotonic())
 
