@@ -135,13 +135,18 @@ def current_user(db: DB, auth: Annotated[
         )
     except jwt.InvalidTokenError:
         raise denied from None
-    user = db.scalar(select(User).join(RefreshSession).where(
-        User.id == int(claims["sub"]), RefreshSession.public_code == claims["sid"],
-        RefreshSession.revoked_at.is_(None), RefreshSession.expires_at > now(),
-    ))
-    if not user:
-        raise denied
-    return active(user)
+    # Release the connection in this worker. A later sync dependency may be
+    # queued behind workers that are themselves waiting for a pool slot.
+    try:
+        user = db.scalar(select(User).join(RefreshSession).where(
+            User.id == int(claims["sub"]), RefreshSession.public_code == claims["sid"],
+            RefreshSession.revoked_at.is_(None), RefreshSession.expires_at > now(),
+        ))
+        if not user:
+            raise denied
+        return active(user)
+    finally:
+        db.close()
 
 
 def require_roles(*roles):
@@ -216,6 +221,7 @@ def me(user: User = Depends(current_user)):
 
 @router.put("/users/me")
 def update_profile(data: Profile, db: DB, user: User = Depends(current_user)):
+    db.add(user)
     user.name = data.name
     if "mobile" in data.model_fields_set:
         user.phone = data.mobile

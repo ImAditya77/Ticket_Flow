@@ -13,7 +13,7 @@ from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from .auth import DB, digest, rate_limit, require_roles
+from .auth import digest, rate_limit, require_roles
 from .database import engine
 from .live import publish
 from .models import Event, EventSeat, RequestKey, Reservation, ReservationItem, Seat, User
@@ -31,11 +31,8 @@ class Selection(BaseModel):
         min_length=1, max_length=100)
 
 
-def customer_id(db: DB, user: User = Depends(require_roles("CUSTOMER"))):
-    # Release the authentication connection before starting any retryable work.
-    value = user.id
-    db.close()
-    return value
+def customer_id(user: User = Depends(require_roles("CUSTOMER"))):
+    return user.id
 
 
 Customer = Annotated[int, Depends(customer_id)]

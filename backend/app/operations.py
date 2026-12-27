@@ -122,8 +122,7 @@ def admit(db, data, actor, admin):
 
 
 @router.post("/tickets/validate")
-def validate(data: Scan, db: DB, user: Staff):
+def validate(data: Scan, user: Staff):
     actor, admin = user.id, user.role == "ADMIN"
-    db.close()
     rate_limit(("scan", actor), limit=120)
     return transaction(lambda session: admit(session, data, actor, admin))
