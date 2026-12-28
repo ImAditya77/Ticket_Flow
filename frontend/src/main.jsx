@@ -4,6 +4,7 @@ import { Database, Monitor, RefreshCw, Server, Ticket } from 'lucide-react'
 import './styles.css'
 import Account from './Account'
 import Catalog from './Catalog'
+import { Viewer, refreshSession } from './session'
 
 async function probe(path, expected) {
   try {
@@ -66,6 +67,29 @@ const path = location.pathname
 const account = ['/account', '/manage', '/bookings'].includes(path)
 const code = path.match(/^\/events\/([a-z0-9]+)$/i)?.[1]
 document.title = 'TicketFlow · ' + (path === '/bookings' ? 'My bookings' : path === '/status' ? 'System status' : account ? 'Account' : 'Discover events')
-createRoot(document.getElementById('root')).render(
-  path === '/status' ? <App /> : account ? <Account /> : <Catalog code={code} />
-)
+function Site() {
+  const [session, setSession] = useState(undefined)
+  const [offline, setOffline] = useState(false)
+  async function restore() {
+    setOffline(false)
+    try { setSession(await refreshSession()) }
+    catch (e) {
+      if (e.status === 401) setSession(null)
+      else setOffline(true)
+    }
+  }
+  useEffect(() => {
+    restore()
+    const resume = event => { if (event.persisted) location.reload() }
+    window.addEventListener('pageshow', resume)
+    return () => window.removeEventListener('pageshow', resume)
+  }, [])
+  return <Viewer.Provider value={session}>
+    {account && session === undefined
+      ? <main className="p-12 text-center" role="status">{offline
+        ? <>Could not load your account. <button className="link" onClick={restore}>Try again</button></>
+        : 'Opening your account…'}</main>
+      : account ? <Account session={session} setSession={setSession}/> : <Catalog code={code}/>}
+  </Viewer.Provider>
+}
+createRoot(document.getElementById('root')).render(path === '/status' ? <App/> : <Site/>)

@@ -1,188 +1,200 @@
-import { useEffect, useState } from 'react'
-import { ArrowRight, Eye, EyeOff, Ticket } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Check, Eye, EyeOff, LogOut, MapPin, Ticket, UserRound } from 'lucide-react'
+import { Header } from './Catalog'
+import { categories, initials, refreshSession, request } from './session'
 import Staff from './Staff'
 import Bookings from './Bookings'
 
-async function request(path, body, token, method) {
-  const response = await fetch('/api/' + path, {
-    method: method || (path === 'users/me' ? 'PUT' : 'POST'),
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: 'Bearer ' + token }),
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(10000),
-  })
-  if (response.status === 204) return
-  if (response.ok && response.headers.get('Content-Type')?.includes('application/pdf')) return response.blob()
-  const data = await response.json()
-  if (!response.ok) {
-    const message = Array.isArray(data.detail)
-      ? data.detail.map(e => e.loc.at(-1) + ' — ' + e.msg).join('. ')
-      : data.detail
-    throw Object.assign(new Error(message), { status: response.status })
-  }
-  return data
+const params = new URLSearchParams(location.search)
+const eventId = params.get('event')
+const returning = /^[a-f0-9]{32}$/.test(eventId)
+
+function Password({confirm, signup}) {
+  const [visible, show] = useState(false)
+  const label = confirm ? 'Confirm password' : 'Password'
+  return <label>{label}
+    <span className="secret-field">
+      <input aria-label={label} name={confirm ? 'confirmation' : 'password'} required minLength={8} maxLength={128}
+        type={visible ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'}
+        placeholder={confirm ? 'Re-enter your password' : signup ? 'At least 8 characters' : 'Enter your password'}/>
+      <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
+        onClick={() => show(!visible)}>{visible ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
+    </span>
+  </label>
 }
 
-function Poster() {
-  return (
-    <aside className="relative hidden overflow-hidden rounded-3xl bg-[#282061] p-10 text-white md:flex md:flex-col md:justify-between">
-      <div className="text-xs font-semibold tracking-[.24em] text-violet-200">TICKETFLOW / LIVE</div>
-      <h2 className="mt-12 text-5xl leading-[1.05] font-bold tracking-tight lg:text-6xl">Find your<br />front row<span className="text-[#caff75]">.</span></h2>
-      <svg className="-mx-10 my-8" viewBox="0 0 480 245" aria-hidden="true">
-        {Array.from({length: 60}, (_, i) => {
-          const h = 18 + 91 * Math.abs(Math.sin(i * .125) * Math.cos(i * .065 + 1))
-          return <line key={i} x1={i * 8 + 4} x2={i * 8 + 4} y1={123 - h} y2={123 + h}
-            stroke={i > 28 && i < 44 ? '#caff75' : '#ab99ff'} strokeWidth="5" strokeLinecap="round" />
-        })}
-      </svg>
-      <div className="flex justify-between border-t border-dashed border-white/40 pt-6 font-mono text-sm">
-        <span>SECTION A</span><span>ROW 01</span><span>SEAT 10</span>
+function Profile({user, busy, logout, save, notice, clear}) {
+  const [editing, edit] = useState(false)
+  const [interests, choose] = useState(user.interests)
+  const staff = user.role !== 'CUSTOMER'
+  function cancel() {
+    clear()
+    choose(user.interests)
+    edit(false)
+  }
+  function submit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    data.mobile = data.mobile.replace(/[ ()-]/g,'') || null
+    save({...data, interests}, () => edit(false))
+  }
+  return <div className="profile-grid">
+    <aside className="member-pass">
+      <div className="pass-art"></div>
+      <div className="pass-info">
+        <strong className="avatar">{initials(user.name)}</strong>
+        <h2>{user.name}</h2><p>{user.email}</p>
+        {user.city && <p className="pass-city"><MapPin size={15}/>{user.city}</p>}
+        <nav>
+          <a href="/account" aria-current="page"><UserRound size={18}/>My profile</a>
+          <a href={staff ? '/manage' : '/bookings'}><Ticket size={18}/>{staff ? 'Manage events' : 'My bookings'}</a>
+          <button disabled={busy} onClick={logout}><LogOut size={18}/>Sign out</button>
+        </nav>
       </div>
     </aside>
-  )
+    <section className="member-sheet">
+      <div className="member-title"><div><p className="eyebrow">My account</p>
+        <h1>{editing ? 'Edit profile' : 'My profile'}</h1></div>
+        {!editing && <button className="soft-btn" onClick={() => { clear(); edit(true) }}>Edit profile</button>}
+      </div>
+      {notice}
+      {editing ? <form className="member-form" onSubmit={submit}>
+        <fieldset disabled={busy}>
+          <label>Full name<input name="name" autoComplete="name" defaultValue={user.name} required maxLength={120}/></label>
+          <div className="field-pair">
+            <label>Mobile number<input name="mobile" type="tel" autoComplete="tel" defaultValue={user.mobile || ''} placeholder="+91 98765 43210" maxLength={24}/></label>
+            <label>Home city<input name="city" autoComplete="address-level2" defaultValue={user.city || ''} maxLength={80} placeholder="Your city"/></label>
+          </div>
+          <label>About me<textarea name="bio" defaultValue={user.bio || ''} rows={3} maxLength={240} placeholder="What makes a great night out for you?"/></label>
+          <div><h3>Favourite events</h3><p className="hint">Get quick filters on your Explore page.</p>
+            <div className="chips">{categories.map(c => {
+              const active = interests.includes(c)
+              return <button type="button" aria-pressed={active} key={c}
+                onClick={() => choose(active ? interests.filter(i => i !== c) : [...interests,c])}>
+                {active && <Check size={15}/>}{c}</button>
+            })}</div>
+          </div>
+          <div className="member-actions"><button className="solid-btn">{busy ? 'Saving…' : 'Save changes'}</button>
+            <button type="button" onClick={cancel}>Cancel</button></div>
+        </fieldset>
+      </form> : <>
+        <dl className="profile-data">
+          {[['Full name',user.name],['Email address',user.email],['Mobile number',user.mobile],['Home city',user.city],['About me',user.bio]].map(([key,value]) =>
+            <div key={key}><dt>{key}</dt><dd>{value || <span>Not added</span>}</dd></div>)}
+        </dl>
+        <h3>Favourite events</h3>
+        {user.interests.length ? <div className="chips">{user.interests.map(c =>
+          <a key={c} href={'/?category=' + encodeURIComponent(c)}>{c}<ArrowRight size={14}/></a>)}</div>
+          : <p className="hint">Edit your profile to add event categories for faster browsing.</p>}
+      </>}
+    </section>
+  </div>
 }
 
-export default function Account() {
-  const [session, setSession] = useState(null)
-  const [register, setRegister] = useState(false)
-  const [busy, setBusy] = useState(true)
+export default function Account({session, setSession}) {
+  const [signup, setSignup] = useState(params.get('mode') === 'signup')
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
-  const [visible, setVisible] = useState(false)
+  const [email, setEmail] = useState('')
   const user = session?.user
-  const staff = ['ADMIN', 'ORGANISER'].includes(user?.role)
+  const bookings = location.pathname === '/bookings'
+  const manage = location.pathname === '/manage'
 
-  useEffect(() => {
-    request('auth/refresh').then(setSession).catch(e => {
-      if (e.status !== 401) setError(e.status ? e.message : 'Could not reach TicketFlow.')
-    }).finally(() => setBusy(false))
-  }, [])
-
+  function mode(value) {
+    setSignup(value)
+    setError('')
+    setNote('')
+    const url = new URL(location.href)
+    if (value) url.searchParams.set('mode','signup')
+    else url.searchParams.delete('mode')
+    history.replaceState(null,'',url)
+  }
   async function run(action) {
+    if (busy) return
     setBusy(true)
     setError('')
     setNote('')
-    try {
-      await action()
-    } catch (e) {
-      setError(e.status ? e.message : 'Could not reach TicketFlow. Please try again.')
-    } finally {
-      setBusy(false)
+    try { await action() }
+    catch (e) {
+      setError(e.status === 409 ? 'This email already has an account. Sign in with your password.'
+        : e.status ? e.message : 'Could not reach TicketFlow. Check your connection and try again.')
+    } finally { setBusy(false) }
+  }
+  async function api(path, method = 'GET', body) {
+    try { return await request(path, body, session.access_token, method) }
+    catch (e) {
+      if (e.status !== 401) throw e
+      const renewed = await refreshSession().catch(error => {
+        if ([401,403].includes(error.status)) setSession(null)
+        throw error
+      })
+      setSession(renewed)
+      return request(path, body, renewed.access_token, method)
     }
   }
-
-  function submit(event) {
-    event.preventDefault()
-    const data = Object.fromEntries(new FormData(event.currentTarget))
-    if (!data.mobile) data.mobile = null
+  function submit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    if (signup && !data.name.trim()) return setError('Enter your full name.')
+    if (signup && data.password !== data.confirmation) return setError('Passwords do not match. Please try again.')
+    delete data.confirmation
     run(async () => {
-      if (!session) {
-        const { email, password } = data
-        if (register) {
-          await request('auth/register', data)
-          setRegister(false)
-          setVisible(false)
-          setNote('Account created. Sign in to continue.')
-          return
-        }
-        setSession(await request('auth/login', { email, password }))
-        const eventId = new URLSearchParams(location.search).get('event')
-        if (/^[a-f0-9]{32}$/.test(eventId)) location.assign('/events/' + eventId)
-        setVisible(false)
-        return
-      }
-      let current = session
-      let updated
-      try {
-        updated = await request('users/me', data, current.access_token)
-      } catch (e) {
-        if (e.status !== 401) throw e
-        try {
-          current = await request('auth/refresh')
-        } catch (refreshError) {
-          if ([401, 403].includes(refreshError.status)) setSession(null)
-          throw refreshError
-        }
-        updated = await request('users/me', data, current.access_token)
-      }
-      setSession({ ...current, user: updated })
-      setNote('Profile saved.')
+      const next = await request(signup ? 'auth/signup' : 'auth/login', data)
+      setSession(next)
+      if (returning) return location.replace('/events/' + eventId)
+      if (signup) setNote('Your account is ready. You can now book events or personalise your profile.')
+      history.replaceState(null,'',location.pathname)
     })
   }
-
-  const bookings = user?.role === 'CUSTOMER' && location.pathname === '/bookings'
-  if (bookings || (staff && location.pathname === '/manage')) {
-    async function api(path, method = 'GET', body) {
-      try {
-        return await request(path, body, session.access_token, method)
-      } catch (e) {
-        if (e.status !== 401) throw e
-        const renewed = await request('auth/refresh').catch(error => {
-          setSession(null)
-          throw error
-        })
-        setSession(renewed)
-        return request(path, body, renewed.access_token, method)
-      }
-    }
-    return bookings ? <Bookings api={api}/> : <Staff api={api} admin={user.role === 'ADMIN'} />
+  function save(data, done) {
+    if (!data.name.trim()) return setError('Enter your full name.')
+    if (data.mobile && !/^\+?\d{7,15}$/.test(data.mobile)) return setError('Enter a mobile number with 7 to 15 digits.')
+    run(async () => {
+      const updated = await api('users/me','PUT',data)
+      setSession(current => ({...current, user:updated}))
+      setNote('Profile saved.')
+      done()
+    })
   }
-
-  return (
-    <main className="mx-auto max-w-5xl px-6 py-8 sm:py-12">
-      <header className="mb-10 flex items-center justify-between">
-        <a href="/" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <Ticket className="-rotate-12 text-indigo-600" size={34} />TicketFlow
-        </a>
-        <a href="/status" className="text-sm text-slate-600 hover:underline">System status</a>
-      </header>
-      <div className="grid gap-12 md:grid-cols-2 lg:gap-20">
-        <Poster />
-        <section className="my-auto w-full max-w-md justify-self-center py-6">
-          <h1 className="text-3xl font-bold tracking-tight">{user ? 'Your profile' : register ? 'Create an account' : 'Welcome back'}</h1>
-          <div className="mt-3 flex gap-5 text-sm font-semibold text-indigo-700">
-            <a href="/">Browse events</a>
-            {user?.role === 'CUSTOMER' && <a href="/bookings">My bookings</a>}
-            {staff && <a href="/manage">Manage events</a>}
-          </div>
-          <p className="mt-2 mb-7 break-words text-slate-600">{user ? user.email + ' · ' + user.role : register ? 'Set up your TicketFlow customer profile.' : 'Sign in to your TicketFlow account.'}</p>
-          <form key={user ? 'profile' : String(register)} onSubmit={submit} className="account grid gap-5">
-            {(register || user) && <>
-              <label>Full name<input name="name" autoComplete="name" required maxLength={120} defaultValue={user?.name} /></label>
-              <label>Mobile number (optional)<input name="mobile" type="tel" autoComplete="tel" pattern="[+]?[0-9]{7,15}" title="7 to 15 digits with an optional leading +" defaultValue={user?.mobile || ''} /></label>
-            </>}
-            {!user && <>
-              <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-              <div className="relative">
-                <label>Password<input className="pr-12" name="password" type={visible ? 'text' : 'password'} autoComplete={register ? 'new-password' : 'current-password'} required minLength={8} maxLength={128} placeholder={register ? 'At least 8 characters' : ''} /></label>
-                <button type="button" className="absolute right-4 bottom-3.5 text-slate-500" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>
-                  {visible ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
-              </div>
-            </>}
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-            {note && <p role="status" className="text-sm text-emerald-700">{note}</p>}
-            <button disabled={busy} className="flex items-center justify-center gap-3 rounded-xl bg-indigo-600 p-3.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
-              {busy ? 'Please wait…' : user ? 'Save changes' : register ? 'Create account' : 'Sign in'} <ArrowRight size={18} />
-            </button>
+  function logout() {
+    run(async () => {
+      await request('auth/logout')
+      location.replace('/account')
+    })
+  }
+  if (user && bookings && user.role === 'CUSTOMER') return <Bookings api={api}/>
+  if (user && manage && user.role !== 'CUSTOMER') return <Staff api={api} admin={user.role === 'ADMIN'}/>
+  const notice = error ? <p className="notice bad" role="alert">{error}</p> :
+    note ? <p className="notice" role="status">{note}</p> : null
+  return <main className="catalog member">
+    <Header auth/>
+    {user ? <Profile user={user} save={save} clear={() => { setNote(''); setError('') }} busy={busy} logout={logout} notice={notice}/> :
+      <div className="access">
+        <aside className="showcase">
+          <p className="kicker">TicketFlow Live</p>
+          <div><h2>See you in<br/>the crowd<span>.</span></h2>
+            <p>Pick your seats, keep your tickets and get ready for the show.</p></div>
+        </aside>
+        <section className="access-form">
+          <div className="switcher">{[false,true].map(value =>
+            <button key={String(value)} aria-pressed={signup === value} disabled={busy} onClick={() => mode(value)}>{value ? 'Sign up' : 'Sign in'}</button>)}</div>
+          <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
+          <p className="hint">{returning ? 'Continue to your event after signing in.' : bookings ? 'Sign in to view your tickets.' :
+            manage ? 'Sign in with your staff account.' : signup ? 'Join TicketFlow to start booking events.' : 'Sign in to manage your tickets and profile.'}</p>
+          <form key={String(signup)} className="member-form" onSubmit={submit}>
+            <fieldset disabled={busy}>
+              {signup && <label>Full name<input name="name" required autoComplete="name" maxLength={120} placeholder="Your full name"/></label>}
+              <label>Email address<input name="email" type="email" autoComplete="username" required maxLength={254}
+                placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)}/></label>
+              <Password signup={signup}/>
+              {signup && <Password confirm signup/>}
+              {notice}
+              <button className="solid-btn">{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}<ArrowRight size={18}/></button>
+            </fieldset>
           </form>
-          <div className="mt-6 text-center text-sm text-slate-600">
-            {!user && (register ? 'Already registered? ' : 'New to TicketFlow? ')}
-            <button disabled={busy} className="font-semibold text-indigo-700 hover:underline" onClick={() => {
-              if (user) return run(async () => {
-                await request('auth/logout')
-                setSession(null)
-              })
-              setRegister(!register)
-              setVisible(false)
-              setNote('')
-              setError('')
-            }}>{user ? 'Sign out' : register ? 'Sign in' : 'Create account'}</button>
-          </div>
+          <p className="access-foot">{signup ? 'Already have an account?' : 'New to TicketFlow?'} <button disabled={busy} onClick={() => mode(!signup)}>{signup ? 'Sign in' : 'Create account'}</button></p>
         </section>
-      </div>
-    </main>
-  )
+      </div>}
+  </main>
 }

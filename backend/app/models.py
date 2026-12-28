@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from sqlalchemy import (
     BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index,
-    MetaData, String, Text, UniqueConstraint, text,
+    JSON, MetaData, String, Text, UniqueConstraint, text,
 )
 from sqlalchemy.dialects.mysql import BINARY, DATETIME, ENUM
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -35,6 +35,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     phone: Mapped[str | None] = mapped_column(String(24))
+    city: Mapped[str | None] = mapped_column(String(80))
+    bio: Mapped[str | None] = mapped_column(String(240))
+    interests: Mapped[list[str] | None] = mapped_column(JSON)
     role: Mapped[str] = mapped_column(ENUM("CUSTOMER", "ORGANISER", "ADMIN"))
     account_status: Mapped[str] = mapped_column(
         ENUM("PENDING", "ACTIVE", "SUSPENDED"), server_default="PENDING"

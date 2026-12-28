@@ -7,7 +7,6 @@
 .profile-link,.secondary { font-size:14px; font-weight:600; border:1px solid #dad9e4; background:white; border-radius:12px; padding:10px 16px }
 .profile-link:hover,.secondary:hover { background:#f1edff }
 .hero { position:relative; overflow:hidden; border-radius:26px; background:#241752; color:white }
-.hero svg { position:absolute; right:0; top:0; height:100%; width:64% }
 .hero div { position:relative; z-index:1; padding:40px 5% }
 .hero h1 { font-size:clamp(50px,6vw,78px); font-weight:780; letter-spacing:-.055em; line-height:.96; margin:15px 0 18px }
 .hero h1 span,.hero .kicker { color:#d4fa8c }
@@ -69,7 +68,6 @@
 @media(max-width:950px) {
   .filters { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .seat-layout { grid-template-columns:100% }
-  .hero svg { width:70%; object-position:right }
 }
 @media(max-width:700px) {
   .catalog { padding:0 16px 50px }
@@ -78,7 +76,6 @@
   .profile-link { padding:8px 12px; font-size:13px }
   .hero div { padding:24px 24px 132px; background:linear-gradient(#241752 33%,transparent 80%) }
   .hero div p:last-child { font-size:14px }
-  .hero svg { width:100%; height:62%; top:auto; bottom:0 }
   .cards,.detail { grid-template-columns:100% }
   .filters { grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px }
   .filters label { border:1px solid #ecebf2; border-radius:9px; padding:9px 6px; height:44px }

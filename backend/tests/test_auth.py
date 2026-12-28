@@ -99,6 +99,30 @@ async def test_account_lifecycle(client):
     assert (await api.post(refresh)).status_code == 401
 
 
+async def test_signup_profile_and_returning_customer(client):
+    api, _ = client
+    data = {"name": " New Customer ", "email": f"{uuid4().hex}@example.com", "password": "Demo pass 123"}
+    signup = "/api/auth/signup"
+    assert (await api.post(signup, json=data, headers={"Origin": "https://other.example"})).status_code == 403
+    created = await api.post(signup, json=data)
+    assert created.status_code == 201 and auth.COOKIE in api.cookies
+    assert created.json()["user"]["name"] == "New Customer"
+    assert (await api.post(signup, json=data)).status_code == 409
+    headers = {"Authorization": "Bearer " + created.json()["access_token"]}
+    fields = dict(name="Customer", city="Lucknow", bio="Live music", interests=["Music", "Comedy"])
+    async def save(**changes):
+        return await api.put("/api/users/me", headers=headers, json={**fields, **changes})
+    assert (await save(city="x"*81)).status_code == 422
+    assert (await save(interests=["Other"])).status_code == 422
+    assert (await save()).status_code == 200
+    assert (await api.post("/api/auth/logout")).status_code == 204
+    login = await api.post("/api/auth/login", json={"email": data["email"], "password": data["password"]})
+    assert fields.items() <= login.json()["user"].items()
+    headers["Authorization"] = "Bearer " + login.json()["access_token"]
+    assert (await save(city=None, interests=[])).json()["city"] is None
+    assert (await api.post("/api/auth/refresh")).json()["user"]["interests"] == []
+
+
 async def test_validation_and_rate_limit(client):
     api, _ = client
     result = await api.post("/api/auth/login", json={"email": "bad", "password": "private"})

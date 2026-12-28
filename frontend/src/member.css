@@ -1,0 +1,93 @@
+.catalog {--accent:#5b39d9;--ink:#201933;--border:#e5e3ee}
+body {background:#f8f8fc}
+.member-nav,.member-nav a,.person b,.member-actions,.member-title,.pass-city,.pass-info nav>*,.solid-btn,.chips,.chips>*,.suggestions,.suggestions a,.spotlight a {display:flex;align-items:center;gap:9px}
+.member-nav {gap:24px;font-size:14px;font-weight:650}
+.member-nav a:hover,.pass-info nav>*:hover,.member-actions button:last-child:hover {color:var(--accent)}
+.member-nav .join,.solid-btn {background:var(--accent);color:white;border-radius:12px;padding:11px 20px}
+.member-nav .join:hover,.solid-btn:hover {background:#4421bc;color:white}
+.person b,.avatar {background:#e8e2ff;color:#4e30c2;border-radius:50%;width:37px;height:37px;justify-content:center}
+.person span {max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-nav .mobile-explore {display:none}
+.spotlight,.showcase,.pass-art {background-image:linear-gradient(90deg,#130e30f7,#170e37aa 35%,transparent 78%),url('./concert.webp');background-size:cover;background-position:center}
+.spotlight h1 {font-size:clamp(55px,6.1vw,84px)}
+.spotlight a {width:fit-content;background:#d4fa8c;color:#19142b;padding:11px 19px;border-radius:30px;font-weight:700;margin-top:22px;font-size:14px}
+.spotlight .kicker,.showcase .kicker,.eyebrow {text-transform:uppercase}
+.spotlight .kicker:before,.showcase .kicker:before {content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#d4fa8c;margin-right:10px}
+.event-card,.art>svg,.art>img {transition:transform .25s,box-shadow .25s}
+.event-card:hover {transform:translateY(-3px);box-shadow:0 14px 35px #20193314}
+.event-card:hover .art>*:first-child {transform:scale(1.035)}
+.access,.profile-grid {margin:16px auto 0;display:grid;gap:26px}
+.access,.member-pass,.member-sheet {border-radius:26px;background:white;overflow:hidden;border:1px solid var(--border);box-shadow:0 14px 48px #30215109}
+.access {max-width:1020px;grid-template-columns:46% 1fr;padding:12px;gap:0}
+.showcase {display:flex;flex-direction:column;justify-content:space-between;min-height:565px;background-image:linear-gradient(#10052f7a,transparent 40%,#140a2ff5),url('./concert.webp');background-position:72% center;border-radius:19px;padding:40px;color:white}
+.showcase .kicker,.showcase h2 span {color:#d4fa8c}
+.member .showcase h2 {font-size:clamp(43px,4.5vw,64px);line-height:1;letter-spacing:-.06em}
+.showcase div p {margin-top:18px;color:#f3eefc;max-width:310px;line-height:1.6}
+.access-form {padding:30px clamp(28px,5vw,72px);align-self:center;min-width:0}
+.member h1 {font-size:clamp(27px,3vw,35px);font-weight:780;letter-spacing:-.05em;line-height:1.16}
+.hint,.pass-info p,.access-foot {color:#68647b;font-size:14px;margin-top:8px}
+.switcher {display:flex;padding:5px;border-radius:14px;background:#f3f2f8;margin-bottom:26px}
+.switcher button {flex:1;padding:9px;border-radius:10px;font-size:14px;font-weight:650;color:#635e74}
+.switcher [aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 2px 6px #1e143917}
+.member-form fieldset {display:grid;gap:17px;min-width:0;margin-top:24px}
+.member-form label,.member .member-sheet h3 {font-size:14px;letter-spacing:0;font-weight:650;margin:0}
+.member-form input,.member-form textarea {background:white;color:var(--ink);width:100%;border:1px solid #d9d6e4;border-radius:11px;padding:11px 14px;display:block;font-weight:400;font-size:16px;margin-top:7px;outline:none}
+.member-form :is(input,textarea):focus {box-shadow:0 0 0 3px #ece7ff;border-color:var(--accent)}
+.member-form :is(input,textarea)::placeholder {color:#888399}
+.secret-field {display:block;position:relative}
+.secret-field input {padding-right:46px}
+.secret-field button {position:absolute;right:0;top:0;height:100%;padding:0 14px;color:#665f7e}
+.solid-btn {justify-content:center;padding:13px 22px;font-weight:650;font-size:15px}
+.member button:disabled {opacity:.64}
+.access-foot {text-align:center;margin-top:21px}
+.access-foot button,.eyebrow {color:var(--accent);font-weight:700}
+.profile-grid {grid-template-columns:minmax(245px,30%) 1fr;align-items:start}
+.pass-art {height:132px;background-position:75% 55%}
+.pass-info {padding:0 24px 24px}
+.avatar {display:grid;place-items:center;width:82px;height:82px;border:5px solid white;margin-top:-41px;font-size:26px}
+.member .pass-info h2 {margin-top:15px;font-size:23px}
+.pass-info p {margin-top:4px}
+.pass-info nav {border-top:1px dashed #d6d2e3;margin-top:22px;padding-top:16px}
+.pass-info nav>* {padding:13px 14px;border-radius:12px;font-size:14px;font-weight:600}
+.pass-info nav a[aria-current],.soft-btn,.suggestions a,.chips a,.chips [aria-pressed=true] {color:#5230c9;background:#f0ecff}
+.member-sheet {padding:clamp(24px,4vw,46px);min-width:0}
+.member-title {justify-content:space-between;margin-bottom:24px}
+.eyebrow {font-size:11px;letter-spacing:.14em;margin-bottom:9px}
+.soft-btn {padding:10px 15px;font-size:14px;font-weight:650;border-radius:11px}
+.profile-data,.field-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.profile-data {border-block:1px solid var(--border);margin:25px 0;padding:25px 0}
+.profile-data div:last-child {grid-column:1/-1}
+.profile-data dt {font-size:13px;color:#6b6779;margin-bottom:5px}
+.profile-data dd {font-size:16px;font-weight:550;white-space:pre-line}
+.profile-data span {font-weight:400;color:#777187}
+.chips,.suggestions {flex-wrap:wrap;margin-top:13px;font-size:14px;font-weight:600}
+.chips>*,.suggestions a {border:1px solid var(--border);border-radius:24px;padding:8px 14px}
+.chips [aria-pressed=true] {border-color:#af9deb}
+.suggestions a:hover,.chips a:hover,.soft-btn:hover {background:#e3dbff}
+.member-actions {border-top:1px solid var(--border);padding-top:21px;gap:24px;font-size:14px;font-weight:600}
+.notice {font-size:14px;background:#ecfbf2;color:#126342;border-radius:10px;padding:12px}
+.notice.bad {background:#fff1f2;color:#a11435}
+@media(max-width:800px){
+  .access {grid-template-columns:1fr;max-width:530px}
+  .showcase {min-height:100px;padding:24px;background-position:center 65%}
+  .showcase div,.member-nav .explore-link,.person span {display:none}
+  .member-nav .mobile-explore {display:block}
+  .profile-grid {grid-template-columns:100%}
+  .pass-art {height:90px}
+  .pass-info nav {display:flex;justify-content:space-between;gap:10px}
+  .pass-info nav a[aria-current] {display:none}
+  .pass-info nav>* {padding:5px}
+}
+@media(max-width:700px){
+  .member-nav {font-size:13px;gap:12px}
+  .member-nav .join {padding:9px 13px}
+  .hero.spotlight {background-position:65% center}
+  .hero.spotlight div {padding:32px 24px;background:linear-gradient(90deg,#100928cc,#10092822)}
+  .spotlight h1 {font-size:49px}
+  .access-form {padding:20px 9px}
+  .access,.profile-grid {margin-top:0;gap:8px}
+  .member-sheet {padding:21px}
+  .field-pair,.profile-data {grid-template-columns:1fr;gap:16px}
+  .member .brand {font-size:19px;gap:5px}
+}
+@media(max-width:370px){.member-nav {gap:8px;font-size:12px}.member-nav .join {padding:8px}.brand svg {width:23px}}

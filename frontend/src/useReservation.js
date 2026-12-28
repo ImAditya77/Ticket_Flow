@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { remainingSeconds } from './seats'
+import { refreshSession } from './session'
 
 async function send(path, options) {
   const response = await fetch('/api/' + path, { ...options, signal: AbortSignal.timeout(12000) })
@@ -36,7 +37,7 @@ export function useReservation(event, seats, refresh) {
 
   async function authenticated(path, options) {
     for (let i = 0; i < 2; i++) {
-      if (!token.current) token.current = (await send('auth/refresh', {method:'POST'})).access_token
+      if (!token.current) token.current = (await refreshSession()).access_token
       try {
         return await send(path, {...options, headers: {
           ...options.headers, Authorization: 'Bearer ' + token.current,

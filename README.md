@@ -77,6 +77,8 @@ The native initializer generates JWT_SECRET for new installations. For older env
 
 Use the exact WEB_ORIGIN (default `http://127.0.0.1:5173`) in your browser. Login, refresh and logout require a matching Origin header. For HTTPS deployments set WEB_ORIGIN to the HTTPS site origin, which also enables the Secure cookie flag. Keep the frontend and API on the same origin through the proxy.
 
+Use [Sign up](http://127.0.0.1:5173/account?mode=signup) for a new customer account. The web form calls `POST /api/auth/signup` to create the account and session together. The original `POST /api/auth/register` still creates a customer without signing in. Sign in with an existing email and password at [My account](http://127.0.0.1:5173/account). Choose **Edit profile** to update your name, phone, city, short bio and favourite categories. City and category shortcuts appear on the Explore page. Use synthetic details in the demo.
+
 Registration creates customers only. The account page keeps the 15-minute bearer token in memory. A seven-day HttpOnly cookie rotates on refresh, including page reload. Sign-out revokes the session. The API checks current account status and role in MySQL. Staff routes enforce roles and event ownership. The development rate limiter is process-local and counts attempts by direct client address, which can be shared behind a proxy.
 
 ## Database setup

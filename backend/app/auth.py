@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from threading import Lock
 from time import monotonic
-from typing import Annotated
+from typing import Annotated, Literal
 
 import jwt
 from argon2 import PasswordHasher
@@ -39,6 +39,10 @@ class Profile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     mobile: str | None = Field(default=None, pattern=r"^\+?[0-9]{7,15}$")
+    city: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = None
+    bio: Annotated[str, StringConstraints(strip_whitespace=True, max_length=240)] | None = None
+    interests: list[Literal["Music", "Comedy", "Sports", "Theatre", "Festival"]] = Field(
+        default_factory=list, max_length=5)
 
 
 class Credentials(BaseModel):
@@ -89,7 +93,8 @@ def rate_limit(key, *, limit=15):
 
 
 def profile(user):
-    return {"email": user.email, "name": user.name, "mobile": user.phone, "role": user.role}
+    return {"email": user.email, "name": user.name, "mobile": user.phone, "role": user.role,
+            "city": user.city, "bio": user.bio, "interests": user.interests or []}
 
 
 def active(user):
@@ -157,20 +162,38 @@ def require_roles(*roles):
     return authorize
 
 
-@router.post("/auth/register", status_code=201, dependencies=[Depends(throttle)])
-def register(data: Registration, db: DB):
+def create_customer(data, db):
     user = User(name=data.name, phone=data.mobile, email=data.email.lower(),
+                city=data.city, bio=data.bio, interests=list(dict.fromkeys(data.interests)),
                 password_hash=hasher.hash(data.password.get_secret_value()),
                 role="CUSTOMER", account_status="ACTIVE")
     db.add(user)
     try:
-        db.commit()
+        db.flush()
     except IntegrityError as error:
         db.rollback()
         if error.orig.args[0] == 1062:
             raise HTTPException(409, "Email already registered") from None
         raise
+    return user
+
+
+@router.post("/auth/register", status_code=201, dependencies=[Depends(throttle)])
+def register(data: Registration, db: DB):
+    user = create_customer(data, db)
+    db.commit()
     return profile(user)
+
+
+def start_session(user, db, response):
+    session = RefreshSession(user_id=user.id, expires_at=now() + timedelta(days=7))
+    db.add(session)
+    return issue(db, user, session, response)
+
+
+@router.post("/auth/signup", status_code=201, dependencies=[Depends(check_origin), Depends(throttle)])
+def signup(data: Registration, db: DB, response: Response):
+    return start_session(create_customer(data, db), db, response)
 
 
 @router.post("/auth/login", dependencies=[Depends(check_origin), Depends(throttle)])
@@ -181,9 +204,7 @@ def login(data: Credentials, db: DB, response: Response):
     except (VerificationError, InvalidHashError):
         raise HTTPException(401, "Invalid email or password") from None
     active(user)
-    session = RefreshSession(user_id=user.id, expires_at=now() + timedelta(days=7))
-    db.add(session)
-    return issue(db, user, session, response)
+    return start_session(user, db, response)
 
 
 def lock_session(request, db):
@@ -225,5 +246,11 @@ def update_profile(data: Profile, db: DB, user: User = Depends(current_user)):
     user.name = data.name
     if "mobile" in data.model_fields_set:
         user.phone = data.mobile
+    if "city" in data.model_fields_set:
+        user.city = data.city or None
+    if "bio" in data.model_fields_set:
+        user.bio = data.bio or None
+    if "interests" in data.model_fields_set:
+        user.interests = list(dict.fromkeys(data.interests))
     db.commit()
     return profile(user)

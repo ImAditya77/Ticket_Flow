@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useLiveSeats } from './useLiveSeats'
-import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Search, Ticket, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Search, Ticket, X } from 'lucide-react'
 import './catalog.css'
+import { Viewer, initials } from './session'
+import './member.css'
 import { groupRows, subtotal, toggleSeat } from './seats'
 import { useReservation } from './useReservation'
 
@@ -10,10 +12,26 @@ export const showtime = event => new Date(event.starts_at).toLocaleString('en-IN
   timeZone: event.timezone, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
 })
 
-export function Header() {
+export function Header({auth = false}) {
+  const session = useContext(Viewer)
+  const user = session?.user
+  const customer = user?.role === 'CUSTOMER'
+  const event = location.pathname.match(/^\/events\/([a-f0-9]{32})$/)?.[1]
+  const query = event ? '?event=' + event : ''
   return <header className="topbar">
-    <a href="/" className="brand"><Ticket size={32} strokeWidth={2.6}/>TicketFlow</a>
-    <a href="/account" className="profile-link"><UserRound size={17}/> My account</a>
+    <a href="/" className="brand"><Ticket size={30} strokeWidth={2.6}/>TicketFlow</a>
+    <nav className="member-nav" aria-label="Main">
+      <a href="/" className="explore-link">Explore events</a>
+      {user ? <>
+        <a href={customer ? '/bookings' : '/manage'}>{customer ? 'My bookings' : 'Manage events'}</a>
+        <a href="/account" className="person" aria-label="My profile"><b>{initials(user.name)}</b>
+          <span>{user.name.split(' ')[0]}</span></a>
+      </> : auth ? <a href="/" className="mobile-explore">Explore events</a> : session === undefined
+        ? <a href="/account">Account</a> : <>
+          <a href={'/account' + query}>Sign in</a>
+          <a className="join" href={'/account?mode=signup' + (event ? '&event=' + event : '')}>Sign up</a>
+        </>}
+    </nav>
   </header>
 }
 
@@ -46,38 +64,17 @@ function Artwork({ event, alt }) {
 }
 
 function Hero() {
-  return <section className="hero">
-    <div><p className="kicker">TICKETFLOW LIVE</p><h1>Find your<br/>front row<span>.</span></h1>
-      <p>Explore live events and pick your seats.</p></div>
-    <svg viewBox="0 0 640 300" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="sky" x2="0" y2="1">
-          <stop stopColor="#6d51d9"/><stop offset=".58" stopColor="#ef99a4"/><stop offset="1" stopColor="#ffbc73"/>
-        </linearGradient>
-        <linearGradient id="fade"><stop stopColor="#241752"/><stop offset=".68" stopColor="#241752" stopOpacity="0"/></linearGradient>
-      </defs>
-      <rect width="640" height="300" fill="url(#sky)"/>
-      <circle cx="430" cy="144" r="97" fill="#ffe697"/>
-      {Array.from({length: 27}, (_, i) => <circle key={i} cx={i*109%630} cy={i*61%122} r={i%3===1?1.6:.8} fill="#fff"/>)}
-      <path fill="#a05692" d="M0 243L0 174L110 180L140 160L205 182L287 145L349 170L461 192L577 155L640 174V300H0Z"/>
-      {[180,250,570,615].map((x,i)=><g key={x} transform={`translate(${x} ${155+i%2*24})`} fill="#503276">
-        <path d="M-8 100V0L-12 -5H-8Q-9 -14 0 -21Q9 -14 8 -5H12L8 0V100Z"/>
-      </g>)}
-      <path fill="#503276" d="M0 199H280V182H338V214H483V193H640V300H0Z"/>
-      <g fill="#241752">
-        <path fillRule="evenodd" d="M310 265V150Q342 152 365 115Q395 72 420 72Q449 73 476 115Q497 152 530 150V265ZM365 265V194Q365 158 420 131Q475 158 475 194V265Z"/>
-        {[320,520].map(x=><path key={x} transform={`translate(${x} 0)`} d="M-15 255V144L-20 138H-15Q-18 120 0 110Q18 120 15 138H20L15 144V255Z"/>)}
-        <path d="M404 94V62H399Q403 48 420 42Q437 48 441 62H436V94ZM0 246L240 216L310 229H520L640 211V300H0Z"/>
-      </g>
-      <g stroke="#fda581" strokeWidth="3" strokeLinecap="round">
-        {Array.from({length:18},(_,i)=><path key={i} d={`M${285+((i*79)%330)} ${253+(i*13)%47}h${i%4*9+6}`}/>)}
-      </g>
-      <rect width="640" height="300" fill="url(#fade)"/>
-    </svg>
+  return <section className="hero spotlight">
+    <div><p className="kicker">TicketFlow Live</p>
+      <h1>Find your<br/>front row<span>.</span></h1>
+      <p>Discover live events and choose your seats.</p>
+      <a href="#upcoming">Explore events <ArrowUpRight size={18}/></a>
+    </div>
   </section>
 }
 
 function Explore() {
+  const user = useContext(Viewer)?.user
   const params = new URLSearchParams(location.search)
   const [events, setEvents] = useState([])
   const [next, setNext] = useState(null)
@@ -109,7 +106,12 @@ function Explore() {
       <label><input aria-label="Maximum price in rupees" placeholder="Max ₹" name="budget" type="number" min="0" step="0.01" defaultValue={params.get('budget') || ''}/></label>
       <button className="primary">Search</button>
     </form>
-    <div className="heading"><h2>Upcoming events</h2>
+    {user && (user.city || user.interests.length > 0) && <nav className="suggestions" aria-label="Your preferences">
+      <strong>For you</strong>
+      {user.city && <a href={'/?city=' + encodeURIComponent(user.city)}><MapPin size={14}/>{user.city}</a>}
+      {user.interests.map(c => <a key={c} href={'/?category=' + encodeURIComponent(c)}>{c}</a>)}
+    </nav>}
+    <div className="heading" id="upcoming"><h2>Upcoming events</h2>
       {[...params.values()].some(Boolean) && <a href="/">Clear filters</a>}</div>
     {error && <p role="alert">{error}</p>}
     <div className="cards">{events.map(event =>
