@@ -4,6 +4,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from fastapi import FastAPI, Depends
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app import auth
@@ -68,6 +69,10 @@ async def test_account_lifecycle(client):
     assert result.status_code == 200
     assert "HttpOnly" in result.headers["set-cookie"]
     token = result.json()["access_token"]
+    with Session(conn, join_transaction_mode="create_savepoint") as db:
+        bearer = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+        assert auth.current_user(db, bearer).email == creds["email"].lower()
+        assert not db.in_transaction()
     headers = {"Authorization": f"Bearer {token}"}
     assert (await api.get(me)).status_code == 401
     assert (await api.get(me, headers=headers)).status_code == 200
@@ -75,6 +80,7 @@ async def test_account_lifecycle(client):
     assert (await api.put(me, headers=headers, json={"name": "New", "role": "ADMIN"})).status_code == 422
     updated = await api.put(me, headers=headers, json={"name": "New", "mobile": None})
     assert updated.json()["name"] == "New" and updated.json()["mobile"] is None
+    assert (await api.get(me, headers=headers)).json()["name"] == "New"
     old = api.cookies[auth.COOKIE]
     assert (await api.post(refresh, headers={"Origin": "https://other.example"})).status_code == 403
     assert (await api.post(refresh)).status_code == 200

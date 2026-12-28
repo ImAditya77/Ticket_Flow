@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, Ticket } from 'lucide-react'
 import Staff from './Staff'
+import Bookings from './Bookings'
 
 async function request(path, body, token, method) {
   const response = await fetch('/api/' + path, {
@@ -13,6 +14,7 @@ async function request(path, body, token, method) {
     signal: AbortSignal.timeout(10000),
   })
   if (response.status === 204) return
+  if (response.ok && response.headers.get('Content-Type')?.includes('application/pdf')) return response.blob()
   const data = await response.json()
   if (!response.ok) {
     const message = Array.isArray(data.detail)
@@ -110,7 +112,8 @@ export default function Account() {
     })
   }
 
-  if (staff && location.pathname === '/manage') {
+  const bookings = user?.role === 'CUSTOMER' && location.pathname === '/bookings'
+  if (bookings || (staff && location.pathname === '/manage')) {
     async function api(path, method = 'GET', body) {
       try {
         return await request(path, body, session.access_token, method)
@@ -124,7 +127,7 @@ export default function Account() {
         return request(path, body, renewed.access_token, method)
       }
     }
-    return <Staff api={api} admin={user.role === 'ADMIN'} />
+    return bookings ? <Bookings api={api}/> : <Staff api={api} admin={user.role === 'ADMIN'} />
   }
 
   return (
@@ -141,6 +144,7 @@ export default function Account() {
           <h1 className="text-3xl font-bold tracking-tight">{user ? 'Your profile' : register ? 'Create an account' : 'Welcome back'}</h1>
           <div className="mt-3 flex gap-5 text-sm font-semibold text-indigo-700">
             <a href="/">Browse events</a>
+            {user?.role === 'CUSTOMER' && <a href="/bookings">My bookings</a>}
             {staff && <a href="/manage">Manage events</a>}
           </div>
           <p className="mt-2 mb-7 break-words text-slate-600">{user ? user.email + ' · ' + user.role : register ? 'Set up your TicketFlow customer profile.' : 'Sign in to your TicketFlow account.'}</p>

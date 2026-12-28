@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Header, showtime, money } from './Catalog'
+import Operations from './Operations'
 
 function localInput(value) {
   if (!value) return ''
@@ -136,6 +137,7 @@ export default function Staff({api, admin}) {
     {error && <p role="alert">{error}</p>}
     <p role="status">{busy ? 'Working…' : note}</p>
     <fieldset disabled={busy} className="staff mt-4 min-w-0">
+      {page.mode === 'gate' && <Operations event={page.event} api={api}/>}
       {page.mode === 'venue' && <VenueForm save={data => run(async () => {
         await api('venues','POST',data)
         await list('Venue created.')
@@ -160,7 +162,10 @@ export default function Staff({api, admin}) {
           <p>{event.venue}, {event.city} · {event.category}</p>
           <p className="description">{event.description}</p>
           {event.reason && <p>Review feedback — {event.reason}</p>}
-          {event.status === 'PUBLISHED' && <a className="link" href={'/events/'+event.id}>View event</a>}
+          {event.status === 'PUBLISHED' && <div className="actions">
+            <button className="primary" onClick={() => setPage({mode:'gate',event})}>Sales & entry</button>
+            <a className="link" href={'/events/'+event.id}>View event</a>
+          </div>}
           {['DRAFT','REJECTED'].includes(event.status) && <div className="actions">
             <button className="secondary" onClick={() => setPage({mode:'edit',event})}>Edit draft</button>
             <button className="secondary" onClick={() => run(() => configure(event))}>Seats & prices</button>

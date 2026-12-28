@@ -73,8 +73,8 @@ def throttle(request: Request):
     rate_limit(key)
 
 
-def rate_limit(key):
-    # Single API process for the MVP. Bound each key to 15 attempts per minute.
+def rate_limit(key, *, limit=15):
+    # Single API process for the MVP. Limit attempts per key per minute.
     with attempt_lock:
         cutoff = monotonic() - 60
         for address in list(attempts):
@@ -83,7 +83,7 @@ def rate_limit(key):
         times = attempts.setdefault(key, deque())
         while times and times[0] <= cutoff:
             times.popleft()
-        if len(times) >= 15:
+        if len(times) >= limit:
             raise HTTPException(429, "Too many attempts. Try again in a minute.")
         times.append(monotonic())
 
@@ -135,13 +135,18 @@ def current_user(db: DB, auth: Annotated[
         )
     except jwt.InvalidTokenError:
         raise denied from None
-    user = db.scalar(select(User).join(RefreshSession).where(
-        User.id == int(claims["sub"]), RefreshSession.public_code == claims["sid"],
-        RefreshSession.revoked_at.is_(None), RefreshSession.expires_at > now(),
-    ))
-    if not user:
-        raise denied
-    return active(user)
+    # Release the connection in this worker. A later sync dependency may be
+    # queued behind workers that are themselves waiting for a pool slot.
+    try:
+        user = db.scalar(select(User).join(RefreshSession).where(
+            User.id == int(claims["sub"]), RefreshSession.public_code == claims["sid"],
+            RefreshSession.revoked_at.is_(None), RefreshSession.expires_at > now(),
+        ))
+        if not user:
+            raise denied
+        return active(user)
+    finally:
+        db.close()
 
 
 def require_roles(*roles):
@@ -216,6 +221,7 @@ def me(user: User = Depends(current_user)):
 
 @router.put("/users/me")
 def update_profile(data: Profile, db: DB, user: User = Depends(current_user)):
+    db.add(user)
     user.name = data.name
     if "mobile" in data.model_fields_set:
         user.phone = data.mobile

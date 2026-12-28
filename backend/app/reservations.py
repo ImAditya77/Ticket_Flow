@@ -13,8 +13,9 @@ from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from .auth import DB, digest, rate_limit, require_roles
+from .auth import digest, rate_limit, require_roles
 from .database import engine
+from .live import publish
 from .models import Event, EventSeat, RequestKey, Reservation, ReservationItem, Seat, User
 
 router = APIRouter(prefix="/api/reservations", tags=["reservations"])
@@ -30,11 +31,8 @@ class Selection(BaseModel):
         min_length=1, max_length=100)
 
 
-def customer_id(db: DB, user: User = Depends(require_roles("CUSTOMER"))):
-    # Release the authentication connection before starting any retryable work.
-    value = user.id
-    db.close()
-    return value
+def customer_id(user: User = Depends(require_roles("CUSTOMER"))):
+    return user.id
 
 
 Customer = Annotated[int, Depends(customer_id)]
@@ -48,13 +46,27 @@ def transaction(action):
     for attempt in range(4):
         try:
             with Session(engine) as db, db.begin():
-                return action(db)
+                result = action(db)
+                updates = db.info.get("updates", {})
         except OperationalError as exc:
             if exc.orig.args[0] not in (1205, 1213):
                 raise
             if attempt == 3:
                 raise HTTPException(503, "RETRY_LATER") from exc
             time.sleep(random.uniform(0.01, 0.04) * (2 ** attempt))
+            continue
+        # The transaction has committed. Delivery must never retry the write.
+        for code, changes in updates.items():
+            try:
+                publish(code, changes)
+            except Exception:
+                log.exception("Seat update failed for %s", code)
+        return result
+
+
+def record_change(db, code, seat_id, status, version):
+    changes = db.info.setdefault("updates", {}).setdefault(code, [])
+    changes.append(dict(id=seat_id, status=status, version=version))
 
 
 def lock_seats(db, event_id, ids):
@@ -84,7 +96,7 @@ def describe(db, event, hold, timestamp):
                 total_paise=hold.total_paise, currency="INR")
 
 
-def inspect_hold(db, code, owner=None, release=False):
+def lock_hold(db, code, owner=None, release=False):
     # The event and item identities never change. Recheck mutable state under locks.
     lookup = select(Reservation.event_id).where(Reservation.public_code == code)
     if owner is not None:
@@ -94,6 +106,7 @@ def inspect_hold(db, code, owner=None, release=False):
         raise HTTPException(404, "HOLD_NOT_FOUND")
     event = db.scalar(select(Event).where(Event.id == event_id).with_for_update(read=True))
     hold = db.scalar(select(Reservation).where(Reservation.public_code == code).with_for_update())
+    rows = []
     if hold.status == "ACTIVE":
         ids = db.scalars(select(ReservationItem.event_seat_id).where(
             ReservationItem.reservation_id == hold.id)).all()
@@ -105,9 +118,15 @@ def inspect_hold(db, code, owner=None, release=False):
                     row.status = "AVAILABLE"
                     row.reservation_id = row.reserved_until = None
                     row.version += 1
+                    record_change(db, event.public_code, row.id, row.status, row.version)
             hold.status = "EXPIRED" if timestamp >= hold.expires_at else "RELEASED"
     else:
         timestamp = clock(db)
+    return event, hold, rows, timestamp
+
+
+def inspect_hold(db, code, owner=None, release=False):
+    event, hold, _, timestamp = lock_hold(db, code, owner, release)
     if owner is not None:
         return describe(db, event, hold, timestamp)
 
@@ -134,14 +153,19 @@ class ExpiredGroups(Exception):
     pass
 
 
-def reserve(db, owner, code, ids, key):
-    fingerprint = digest(code + ":" + ",".join(map(str, ids)))
-    identity = dict(user_id=owner, operation="HOLD", key=key)
+def claim_key(db, owner, operation, key, fingerprint):
+    identity = dict(user_id=owner, operation=operation, key=key)
     claim = insert(RequestKey).values(**identity, payload_digest=fingerprint)
     db.execute(claim.on_duplicate_key_update(id=RequestKey.id))
     record = db.scalar(select(RequestKey).filter_by(**identity).with_for_update())
     if record.payload_digest != fingerprint:
         raise HTTPException(409, "KEY_REUSED")
+    return record
+
+
+def reserve(db, owner, code, ids, key):
+    fingerprint = digest(code + ":" + ",".join(map(str, ids)))
+    record = claim_key(db, owner, "HOLD", key, fingerprint)
     if record.result_reference:
         return inspect_hold(db, record.result_reference, owner)
 
@@ -176,6 +200,9 @@ def reserve(db, owner, code, ids, key):
     if changed.rowcount != len(ids):
         raise HTTPException(503, "RETRY_LATER")
     record.result_reference = hold.public_code
+    # The bulk update leaves the locked ORM objects at their original versions.
+    for row in rows:
+        record_change(db, event.public_code, row.id, "RESERVED", row.version + 1)
     return describe(db, event, hold, timestamp)
 
 

@@ -63,9 +63,9 @@ function App() {
 }
 
 const path = location.pathname
-const account = ['/account', '/manage'].includes(path)
+const account = ['/account', '/manage', '/bookings'].includes(path)
 const code = path.match(/^\/events\/([a-z0-9]+)$/i)?.[1]
-document.title = 'TicketFlow · ' + (path === '/status' ? 'System status' : account ? 'Account' : 'Discover events')
+document.title = 'TicketFlow · ' + (path === '/bookings' ? 'My bookings' : path === '/status' ? 'System status' : account ? 'Account' : 'Discover events')
 createRoot(document.getElementById('root')).render(
   path === '/status' ? <App /> : account ? <Account /> : <Catalog code={code} />
 )

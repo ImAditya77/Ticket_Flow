@@ -1,3 +1,13 @@
+export function mergeSeats(seats, changes) {
+  const latest = new Map(changes.map(change => [change.id, change]))
+  return seats.map(seat => {
+    const next = latest.get(seat.id)
+    return next && next.version > seat.version
+      ? { ...seat, status: next.status, version: next.version }
+      : seat
+  })
+}
+
 export function remainingSeconds(hold, current) {
   const duration = Date.parse(hold.expires_at) - Date.parse(hold.server_time)
   return Math.max(0, Math.ceil((duration - (current - hold.received)) / 1000))
