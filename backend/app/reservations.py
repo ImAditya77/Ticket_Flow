@@ -4,6 +4,7 @@ import logging
 import random
 import time
 from datetime import UTC, timedelta
+from threading import Event as ThreadEvent
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -22,6 +23,7 @@ router = APIRouter(prefix="/api/reservations", tags=["reservations"])
 WINDOW = timedelta(minutes=5)
 FEE = 10000
 log = logging.getLogger(__name__)
+_new_hold = ThreadEvent()
 
 
 class Selection(BaseModel):
@@ -136,16 +138,25 @@ def expire_batch():
         codes = db.scalars(select(Reservation.public_code).where(
             Reservation.status == "ACTIVE", Reservation.expires_at <= text("UTC_TIMESTAMP(6)")
         ).order_by(Reservation.expires_at).limit(100)).all()
+        pending = bool(codes) or db.scalar(select(Reservation.id).where(
+            Reservation.status == "ACTIVE").limit(1)) is not None
     for code in codes:
         transaction(lambda session: inspect_hold(session, code))
+    return pending
 
 
 async def expiry_worker():
+    # One API process owns all holds. Recover existing holds on startup, then
+    # skip database traffic while idle so the demo can sleep between visits.
+    pending = True
     while True:
-        try:
-            await asyncio.to_thread(expire_batch)
-        except Exception:
-            log.exception("Unable to process expired reservations")
+        if pending or _new_hold.is_set():
+            _new_hold.clear()
+            try:
+                pending = await asyncio.to_thread(expire_batch)
+            except Exception:
+                pending = True
+                log.exception("Unable to process expired reservations")
         await asyncio.sleep(5)
 
 
@@ -215,7 +226,9 @@ def create(data: Selection, owner: Customer,
         raise HTTPException(422, "INVALID_SELECTION")
     for _ in range(3):
         try:
-            return transaction(lambda db: reserve(db, owner, data.event_id, ids, idempotency_key))
+            result = transaction(lambda db: reserve(db, owner, data.event_id, ids, idempotency_key))
+            _new_hold.set()
+            return result
         except ExpiredGroups as exc:
             # Drop the seat locks first. Group release starts with the event and hold.
             for code in exc.args[0]:

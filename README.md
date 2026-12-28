@@ -65,6 +65,12 @@ docker compose up --build --wait
 
 Compose waits for MySQL, runs Alembic in a one-shot migration container, then waits for API readiness before starting Nginx. The web image serves the compiled React application on [port 5173](http://127.0.0.1:5173), including direct page links and the API and WebSocket proxies. Ports remain bound to loopback. Use `docker compose down` to stop the stack and keep the database volume.
 
+## Railway portfolio deployment
+
+The root Dockerfile bundles the React build with a single FastAPI worker. Deploy it with a separate private MySQL 8.4 service and persistent storage mounted at `/var/lib/mysql`. Keep the database off the public network. Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` on the app using the private hostname and an application account. Use a fresh random `JWT_SECRET` of at least 32 bytes. Set `WEB_ORIGIN` to the exact public HTTPS origin, route to `PORT=8080` and check `/api/ready`.
+
+Startup waits for MySQL, migrates and seeds two synthetic events once. Leave `TICKETFLOW_DEMO_PASSWORD` unset to keep seed accounts inaccessible. Use synthetic data and simulated checkout only. Enable sleep on both services. The single expiry worker checks existing holds on startup and stops querying once none remain. Cold starts may take longer than a normal page load.
+
 ## Account configuration
 
 The native initializer generates JWT_SECRET for new installations. For older environments, generate a key with `python -c "import secrets; print(secrets.token_hex(32))"` and set JWT_SECRET in the ignored root `.env` before starting the API. Never commit the generated value. Run the database upgrade before using accounts.

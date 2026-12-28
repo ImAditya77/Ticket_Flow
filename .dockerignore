@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/**
+!frontend/tests/**
+!backend/
+!backend/requirements.txt
+!backend/app/**
+!backend/migrations/**
+!backend/alembic.ini
+**/__pycache__
+**/*.pyc
+**/.env*
