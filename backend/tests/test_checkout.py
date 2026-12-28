@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import httpx
 import pytest
@@ -10,8 +10,8 @@ from app import reservations
 from app.database import engine
 from app.main import app
 from app.bookings import credential
-from app.models import Booking, Event, EventSeat, Payment, Reservation, Ticket, User
-from tests.hold_fixture import scenario
+from app.models import Booking, EventSeat, Payment, Reservation, Ticket
+from tests.hold_fixture import gate, scenario
 
 pytestmark = [pytest.mark.anyio, pytest.mark.skipif(
     not engine.url.database.endswith("_test"), reason="Requires test DB")]
@@ -100,16 +100,6 @@ async def test_release_races_payment(sale):
         "reservations/" + sale.hold["id"], headers=sale.headers[0]))
     assert (payment.status_code, release.json()["status"], attempts(sale)) in [
         (201, "CONFIRMED", ["SUCCESS"]), (409, "RELEASED", [])]
-
-
-def gate(sale, *, owns=True, hours=1):
-    with Session(engine) as db, db.begin():
-        db.get(User, sale.users[1]).role = "ORGANISER"
-        event = db.get(Event, sale.event_id)
-        if owns:
-            event.organiser_id = sale.users[1]
-        event.starts_at = reservations.clock(db) + timedelta(hours=hours)
-        event.sales_close_at = event.starts_at
 
 
 def scan(sale, ticket, who=1):

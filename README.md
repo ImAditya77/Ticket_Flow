@@ -1,6 +1,6 @@
 # TicketFlow
 
-Phase 9 adds fresh-database integration checks and a container workflow for the full booking and admission system. Payments and reversals are simulated.
+TicketFlow lets customers reserve seats and download tickets, and lets organisers check guests in. Payments and reversals are simulated. Follow the [Phase 10 demo guide](DEMO.md) to verify cancellation, resale and single-use entry.
 
 ## Native Windows setup
 
@@ -127,11 +127,13 @@ The browser subscribes at `/ws/events/{event_id}` before fetching the map. Each 
 
 ## Verification
 
-### Phase 9 integration checks
+### Integration checks
 
 With the native project MySQL instance running on port 3307, run `backend/.venv/Scripts/python.exe scripts/check-local.py` from the repository root. It uses the local administrator account to create a unique temporary schema, runs migrations and checks for drift, seeds twice, runs the backend suite and both contention rounds, then removes its temporary grants and schema. Logs, JUnit results and race reports stay under `.local/checks/`. The regular development and test schemas are untouched.
 
-GitHub Actions runs on pull requests, pushes to main and branches under `phase-9/`, and manual dispatch. Each runner builds the API and web images, runs frontend tests during the build, starts the Compose stack with fresh MySQL credentials and checks migrations and seed replay. It runs the backend suite, exercises the Nginx HTTP and WebSocket routes with a disposable purchase and cancellation, then checks contention. Download the integration artifact from the workflow run for build and service logs, test results and race measurements. Artifacts expire after 14 days. CI neither publishes images nor deploys services.
+Add `--demo` to include a booking, cancellation, resale and gate check through temporary Vite and FastAPI servers. This requires the frontend dependencies from the Windows setup.
+
+GitHub Actions runs on pull requests, pushes to main and branches under `phase-9/` or `phase-10/`, and manual dispatch. Each runner builds the API and web images, runs frontend tests during the build, starts Compose with fresh MySQL credentials and checks migrations and seed replay. It exercises the same demo through Nginx, then runs the backend suite and contention checks. Download the integration artifact from the workflow run for build and service logs, test results and race measurements. Artifacts expire after 14 days. CI neither publishes images nor deploys services.
 
 - [API documentation](http://127.0.0.1:8000/docs) lists the endpoints.
 - `GET /api/health` checks the API process. `GET /api/ready` runs a MySQL query and returns HTTP 503 if the database is unavailable.

@@ -3,7 +3,7 @@ name: TicketFlow integration
 on:
   pull_request:
   push:
-    branches: [main, 'phase-9/**']
+    branches: [main, 'phase-9/**', 'phase-10/**']
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
           docker compose exec -T api python -m alembic check
           docker compose exec -T api python -m app.seed
           docker compose exec -T api python -m app.seed
-      - name: Exercise the web proxy and WebSockets
+      - name: Verify live booking, resale and gate admission through the web proxy
         shell: bash
         run: |
           docker compose run --rm --no-deps -T -v "$PWD/backend/tests:/srv/tests:ro" \

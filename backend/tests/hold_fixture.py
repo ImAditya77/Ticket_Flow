@@ -63,6 +63,16 @@ def scenario(count=2):
             db.execute(delete(User).where(User.id.in_(ids)))
 
 
+def gate(sale, *, owns=True, hours=1):
+    with Session(engine) as db, db.begin():
+        db.get(User, sale.users[1]).role = "ORGANISER"
+        event = db.get(Event, sale.event_id)
+        if owns:
+            event.organiser_id = sale.users[1]
+        event.starts_at = clock(db) + timedelta(hours=hours)
+        event.sales_close_at = event.starts_at
+
+
 def overdue(code):
     with Session(engine) as db, db.begin():
         hold = db.scalar(select(Reservation).where(Reservation.public_code == code))
